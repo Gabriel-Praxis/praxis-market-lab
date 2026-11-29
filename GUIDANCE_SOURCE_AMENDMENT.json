@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29",
+  "timing": "After source inspection and before price collection or outcome evaluation",
+  "reason": "Some quarterly releases omit annual revenue guidance. A silent quarter does not prove that a prior annual forecast remained unchanged.",
+  "clarification": "Paired tests require a numeric range in both the current release and the immediately preceding planned quarterly release. Preserve longer-gap comparisons as unresolved rather than silently carrying guidance through a missing quarterly reference.",
+  "unchanged": ["issuer/year selection", "metric", "price feature", "cut-veto rule", "costs", "entry timing", "outcome horizons"],
+  "scope": "Source-completeness decision, not a change selected from price performance. Interim updates and earnings calls are not exhaustively collected; the feature is explicitly a quarterly-release comparison."
+}

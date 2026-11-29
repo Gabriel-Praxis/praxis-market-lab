@@ -1,0 +1,18 @@
+{
+  "status": "Source-linked retrospective pilot; no fitted predictor, paper trades or edge established",
+  "source_records": 16,
+  "candidate_updates": 12,
+  "eligible_updates": 8,
+  "eligible_directions": {
+    "unchanged": 3,
+    "midpoint_up": 5
+  },
+  "outcome_windows": 48,
+  "policy_rows": 256,
+  "identification_warning": "No eligible midpoint-down cases; the planned cut veto cannot be identified and matches the price-only decisions by construction.",
+  "input_sha256": {
+    "CRM_daily.json": "01cff619f5bc43a1cea4a5c32d8d6d69ffefe0332be41fce323abdfcd1f2d43d",
+    "ADBE_daily.json": "383a21d3945d2ea8c8e70b47c0af76faf4821dbb15bbb396d82ac4b532b40105",
+    "SPY_daily.json": "b9ce8fafb6d4de8ed83e90da5af94692fb9b8264becd66e3eec4ae75d341de1a"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-29",
+  "status": "Fixed before collecting the specified release set or viewing its price outcomes. Retrospective two-company pipeline study, not an untouched market holdout or trained news model.",
+  "universe": {"CRM": ["FY2025", "FY2026"], "ADBE": ["FY2024", "FY2025"]},
+  "selection_basis": "Two software companies with recurring quarterly corporate releases and annual revenue guidance. Selected for comparable source structure, not representative stock coverage or future performance.",
+  "sources_per_target_year": "Q4 prior-year earnings release providing initial annual guidance, then Q1, Q2 and Q3 earnings releases. Preserve missing annual metrics and explicit reaffirmations; do not infer unchanged guidance from silence.",
+  "feature": "Change in the midpoint of reported full-fiscal-year total revenue guidance in USD billions, compared only with the last collected comparable quarterly release for the SAME issuer and target fiscal year. Not analyst consensus, next-quarter growth, actual earnings surprise or proof latest guidance was exhaustively collected.",
+  "eligibility": "Require explicit matching target year, reported revenue basis, units, currency, current and prior numeric range or explicit matching reaffirmation. Exclude unresolved missing references and material consolidation-scope changes from paired policy tests, preserving reasons. No automatic sentiment label.",
+  "historical_timing": "Use first equity session strictly after company release date; additional 1-session delay as robustness. Daily date-only release proxy is explicitly retrospective, not actual historical ingestion. Real first_seen and processing times are retained separately; exact publication and SEC acceptance times stay missing unless verified.",
+  "entry_session_offsets": [1, 2],
+  "outcome_horizons_sessions": [5, 20],
+  "cost_bps_per_side": [10, 50],
+  "primary": {"entry_session_offset": 1, "horizon": 5, "cost_bps": 10},
+  "price_feature": "20-session adjusted-close stock return minus SPY return, using closes strictly BEFORE the release calendar date.",
+  "policies": ["cash", "always_long", "price_only_positive_momentum", "price_plus_guidance_cut_veto"],
+  "news_policy": "Same price-only policy but veto long exposure if the comparable annual-guidance midpoint decreased. No leverage, shorting, fitted coefficient or parameter selection.",
+  "capital": 10000,
+  "cap": 0.95,
+  "accounting": "Each event is a separate hypothetical sleeve starting with $10,000. Buy at adjusted entry open, exit at adjusted close of horizon's final session, proportional costs each side. Cash return zero for these isolated windows. Do not compound overlapping sleeves, annualize event returns or call market subtraction alpha.",
+  "retention": "Keep all observations, missing values, explicit exclusions and matched outcomes. Report exposure changes separately. With at most 12 quarterly updates, no significance, generalization or profitable edge is claimed. Raw licensed/copyrighted releases are not republished; source URLs, hashes, factual fields and short evidence extracts are retained."
+}

@@ -75,3 +75,12 @@ retain the 81-row delay follow-up (27 repeated v5 baselines, 54 new rows), calen
 checks and null bars. All 27 breakout cases lost. The v6 package replays offline.
 Longer history still needs authenticated access; the prospective design is not
 armed and no worker or simulated order has been started.
+
+## Structured guidance news pilot — November 29, 2026
+
+[Source-linked report](Guidance_Research_Report.html) and [full methods](GUIDANCE_RESEARCH_REPORT.md)
+cover 16 original releases and eight eligible annual-revenue comparisons. No
+eligible midpoint cuts occur, so the news cut-veto is identical to the price-only
+control; this sample cannot identify incremental news value. The v7 archive
+retains factual fields, source hashes, exclusions and offline reproduction.
+No trained predictor, live news monitor or paper orders are claimed.
