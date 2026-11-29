@@ -53,3 +53,9 @@ See [REWARD_ABLATION_REPORT.md](REWARD_ABLATION_REPORT.md) and the fixed
 original explorer. No policy has been promoted. Copy reward_ablation.py,
 REWARD_ABLATION_PLAN.json and the updated learner/replay modules into the
 extracted archive's src directory to run the follow-up there.
+
+## Paper connection
+
+The paper dashboard is verified. The algorithm is not connected or running.
+See [PAPER_CONNECTION.md](PAPER_CONNECTION.md) for the read-only connection
+probe, private credential setup and remaining execution work.
