@@ -1,0 +1,68 @@
+{
+  "created_date": "2026-11-29",
+  "status": "Frozen before first empirical strategy result; historical evaluation is retrospective, not pristine unseen data.",
+  "primary_asset": "SPY",
+  "cross_asset_checks": [
+    "QQQ",
+    "IWM"
+  ],
+  "starting_capital": 10000,
+  "costs_bps": [
+    10,
+    25,
+    50
+  ],
+  "signal_lags": [
+    1,
+    2
+  ],
+  "cash_modes": [
+    "french_rf_proxy",
+    "zero_yield"
+  ],
+  "windows": {
+    "SPY": [
+      [
+        "development",
+        "1994-02-01",
+        "2009-12-31"
+      ],
+      [
+        "validation",
+        "2010-01-01",
+        "2017-12-31"
+      ],
+      [
+        "later_evaluation",
+        "2018-01-01",
+        "2025-12-31"
+      ],
+      [
+        "recent_reserved",
+        "2026-01-01",
+        "2026-09-30"
+      ],
+      [
+        "full",
+        "1994-02-01",
+        "2026-09-30"
+      ]
+    ],
+    "QQQ": [
+      [
+        "cross_asset",
+        "2004-01-01",
+        "2025-12-31"
+      ]
+    ],
+    "IWM": [
+      [
+        "cross_asset",
+        "2004-01-01",
+        "2025-12-31"
+      ]
+    ]
+  },
+  "selection": "No parameter search, winner selection or automatic promotion. Existing fixed policies, plus necessary benchmark/accounting checks.",
+  "feedback": "Monthly completed net shadow outcomes only; compare adaptive policy to equal-mixture control."
+}

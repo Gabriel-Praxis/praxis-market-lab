@@ -1,2 +1,47 @@
-# praxis-market-lab
-A reproducible investing research lab: historical comparisons, adaptive-learning experiments, SEC eventstudies and source-linked findings.
+# Praxis Market Lab
+
+A static GitHub Pages workspace for the investing algorithm research and its evidence.
+
+The site contains an interactive explorer for 1,386 historical strategy/scenario
+comparisons, an SEC event-study sample, historical learning decisions, research
+notes and downloadable reproduction packages. It does not place trades, fetch
+live quotes, or run a continuing learning service.
+
+## Research finding
+
+The adaptive learner trailed its fixed equal-mixture control in 72 of 84
+original matched scenarios. The 42 post hoc cash-precision checks did not
+reverse that conclusion. These are overlapping retrospective comparisons,
+not independent experiments. No profitable trading edge has been established.
+
+## Site
+
+GitHub Pages publishes the root of `main`. No build system or external chart
+library is required. All explorer values come from the saved campaign snapshot.
+
+- `index.html`, `style.css`, `app.js`: the static interface.
+- `lab.js`: exact metrics plus weekly history snapshots.
+- `RESEARCH.md`, `OSINT.md`, `LEARNING_LOOP.md`, `TEST_RESULTS.md`: research notes.
+- Root ZIP files and `Stock_Test_Results.html`: complete archives and report.
+- Root Python files: browsable source from the historical testing campaign.
+
+## Reproduce the research
+
+Download `Stock_Testing_Results_v3.zip` from the site and extract it. Its full
+directory includes original source data, processed scenarios, results, tests
+and scripts. Follow the README inside the extracted package. The browsable
+Python files here are source references; the full snapshot package is
+the supported reproduction layout.
+
+The data snapshot ends September 30, 2026. Research/news observation and
+publication timing are distinguished in the reports. Neither a saved model
+checkpoint nor this static website implies a live process is operating.
+
+## Maintain
+
+Update the campaign data and regenerate the site data intentionally. Preserve
+the date, test plan, all failed comparisons and material limitations. GitHub
+Pages serves committed changes; it does not run the Python learner.
+
+No license is granted here for third-party market datasets beyond their
+providers' terms. Source URLs and hashes are retained in the research archive.

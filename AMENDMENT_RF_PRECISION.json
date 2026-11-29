@@ -1,0 +1,16 @@
+{
+  "date": "2026-11-29",
+  "reason": "Daily French RF is rounded to two decimal percentage points, suppressing small daily rates. Add a sensitivity proxy using the most recent completed month RF and its known session count.",
+  "status": "Post hoc accounting sensitivity, defined after initial results; original campaign retained. No strategy parameters changed.",
+  "formula": "cash_return_t=(1+RF_previous_calendar_month)^(1/sessions_previous_calendar_month)-1",
+  "limitation": "Backward-looking Treasury-bill-equivalent rate proxy, not actual broker cash yield or a verified historic data-publication schedule.",
+  "costs_bps": [
+    10,
+    25,
+    50
+  ],
+  "signal_lags": [
+    1,
+    2
+  ]
+}
