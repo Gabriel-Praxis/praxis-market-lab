@@ -15,13 +15,15 @@ class Learner:
     score_decay: float=.95
     weight_floor: float=.10
     reward_clip: float=.20
+    downside_penalty: float=1.0
 
     def weights(self):
         if set(self.scores)!=set(EXPERTS) or not all(math.isfinite(v) for v in self.scores.values()):
             raise ValueError('Invalid expert scores')
         if not (0<=self.weight_floor<1/len(EXPERTS) and 0<=self.score_decay<=1
                 and math.isfinite(self.learning_rate) and self.learning_rate>0
-                and math.isfinite(self.reward_clip) and self.reward_clip>0):
+                and math.isfinite(self.reward_clip) and self.reward_clip>0
+                and math.isfinite(self.downside_penalty) and self.downside_penalty>=0):
             raise ValueError('Invalid learner settings')
         maximum=max(self.scores.values())
         raw={k:math.exp(v-maximum) for k,v in self.scores.items()}
@@ -56,8 +58,9 @@ class Learner:
         rewards={}
         for k in EXPERTS:
             excess=math.log1p(returns[k])-math.log1p(cash)
-            # Downside relative to cash is penalized twice; clipping limits influence.
-            reward=max(-self.reward_clip,min(self.reward_clip,excess+min(0,excess)))
+            # Default reproduces the original doubled downside penalty.
+            reward=max(-self.reward_clip,min(self.reward_clip,
+                excess+self.downside_penalty*min(0,excess)))
             rewards[k]=reward
             self.scores[k]=self.score_decay*self.scores[k]+self.learning_rate*reward
         self.last_period=period
@@ -70,7 +73,7 @@ class Learner:
         return dict(schema_version=1,scores=self.scores,last_period=self.last_period,
                     history=self.history,learning_rate=self.learning_rate,
                     score_decay=self.score_decay,weight_floor=self.weight_floor,
-                    reward_clip=self.reward_clip)
+                    reward_clip=self.reward_clip,downside_penalty=self.downside_penalty)
 
     @classmethod
     def restore(cls,state):

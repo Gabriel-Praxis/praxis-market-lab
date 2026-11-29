@@ -45,3 +45,11 @@ Pages serves committed changes; it does not run the Python learner.
 
 No license is granted here for third-party market datasets beyond their
 providers' terms. Source URLs and hashes are retained in the research archive.
+
+## Reward-rule follow-up — November 29, 2026
+
+See [REWARD_ABLATION_REPORT.md](REWARD_ABLATION_REPORT.md) and the fixed
+[plan](REWARD_ABLATION_PLAN.json). The 120 follow-up rows are separate from the
+original explorer. No policy has been promoted. Copy reward_ablation.py,
+REWARD_ABLATION_PLAN.json and the updated learner/replay modules into the
+extracted archive's src directory to run the follow-up there.

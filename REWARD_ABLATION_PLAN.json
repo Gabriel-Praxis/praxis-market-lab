@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-29",
+  "status": "Fixed before this ablation was run. Earlier campaign results informed the hypothesis; this is retrospective and not an untouched holdout.",
+  "hypothesis": "The original downside penalty shifts the learner toward cash, potentially reducing both returns and drawdowns. Removing it may raise exposure without establishing a forecasting edge.",
+  "changed_parameter": {"downside_penalty": [1.0, 0.0]},
+  "unchanged": ["experts", "learning_rate", "score_decay", "weight_floor", "reward_clip", "lookbacks", "volatility_target", "rebalance_schedule", "feedback_timing"],
+  "costs_bps": [10, 50],
+  "signal_lag": 1,
+  "cash_modes": ["rf", "lagged_monthly_rf"],
+  "windows": {
+    "SPY": [["development", "1994-02-01", "2009-12-31"], ["validation", "2010-01-01", "2017-12-31"], ["later_evaluation", "2018-01-01", "2025-12-31"], ["recent_used", "2026-01-01", "2026-09-30"]],
+    "QQQ": [["cross_asset", "2004-01-01", "2025-12-31"]],
+    "IWM": [["cross_asset", "2004-01-01", "2025-12-31"]]
+  },
+  "controls": ["original_adaptive", "neutral_reward_adaptive", "equal_mixture", "constant_50", "buy_hold_reinvest"],
+  "metrics": ["CAGR", "total_return", "daily_close_drawdown", "realized_volatility", "average_equity_exposure", "approximate_Sharpe"],
+  "promotion": "None. Do not promote a policy, select hyperparameters, or infer predictive skill solely from increased equity exposure. Retain every result."
+}

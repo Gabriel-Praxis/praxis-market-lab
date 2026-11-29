@@ -1,0 +1,20 @@
+{
+  "status": "Retrospective reward ablation; no promotion or new edge established",
+  "matched_scenarios": 24,
+  "strategy_comparisons": 120,
+  "neutral_cagr_above_original": 24,
+  "neutral_cagr_above_fixed": 13,
+  "neutral_larger_drawdown_than_original": 24,
+  "neutral_higher_average_exposure": 24,
+  "original_max_cagr_reproduction_error": 9.020562075079397e-17,
+  "input_sha256": {
+    "SPY_rf.csv": "6c55168b5035ecba5d229718d3a375bd2e81dc7c34ea548bd3bed67c1c1dd472",
+    "SPY_lagged_monthly_rf.csv": "0eb988a7a00fa7c9bf1bae41cf82245d4eb1625830f5317f0d953e129d897a7e",
+    "QQQ_rf.csv": "3d064636ac44bab67b92f56daf3ee9f83693861a67cd2177310d966ecbf22a0c",
+    "QQQ_lagged_monthly_rf.csv": "4f5bd12f66ea9fe829a471e32f0e92c774366c4e8c34848bc816768e23a1fbdc",
+    "IWM_rf.csv": "5bceca3e661fba16941de1e39732438a710ec9ca5b5f9dc17880ef73e72b25ca",
+    "IWM_lagged_monthly_rf.csv": "1dd218ffa8a4dc408a8cfe473178730451e1b1e9dce98d3ddc24450be1eaf981"
+  },
+  "no_parameter_search": true,
+  "no_live_trading": true
+}

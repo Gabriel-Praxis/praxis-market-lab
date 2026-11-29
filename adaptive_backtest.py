@@ -8,11 +8,11 @@ from online_learning import Learner,EXPERTS
 from research_engine import Settings,load_csv,run,rebalance,target,summarize,write_csv
 
 
-def replay(rows,config=Settings(),start=None,end=None):
+def replay(rows,config=Settings(),start=None,end=None,learner=None):
     base,points,_,signals=run(rows,config,start,end)
     signal_by_date={s['execution_date']:s for s in signals}
     row_by_date={r['date'].isoformat():r for r in rows}
-    learner=Learner()
+    learner=learner if learner is not None else Learner()
     accounts={n:[config.capital,0.0] for n in ('adaptive','equal_mixture')}
     curve,orders,decisions=[],[],[]
     month_start_values={k:config.capital for k in EXPERTS}

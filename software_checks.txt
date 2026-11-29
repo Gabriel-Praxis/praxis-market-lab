@@ -1,0 +1,36 @@
+test_dividend_reinvestment_does_not_create_wealth_on_ex_date (test_empirical_checks.EmpiricalChecks.test_dividend_reinvestment_does_not_create_wealth_on_ex_date) ... ok
+test_real_data_calendar_and_ranges (test_empirical_checks.EmpiricalChecks.test_real_data_calendar_and_ranges) ... ok
+test_real_future_data_cannot_change_past_adaptation (test_empirical_checks.EmpiricalChecks.test_real_future_data_cannot_change_past_adaptation) ... ok
+test_cannot_trade_at_original_publication_before_ingestion (test_event_log.EventTests.test_cannot_trade_at_original_publication_before_ingestion) ... ok
+test_duplicate_versions_rejected (test_event_log.EventTests.test_duplicate_versions_rejected) ... ok
+test_later_correction_does_not_rewrite_past (test_event_log.EventTests.test_later_correction_does_not_rewrite_past) ... ok
+test_timezone_required (test_event_log.EventTests.test_timezone_required) ... ok
+test_actual_observation_times_are_not_backdated (test_news_empirical.RealNewsTimingTests.test_actual_observation_times_are_not_backdated) ... ok
+test_event_outcomes_start_strictly_after_disclosure_date_barrier (test_news_empirical.RealNewsTimingTests.test_event_outcomes_start_strictly_after_disclosure_date_barrier) ... ok
+test_checkpoint_roundtrip_and_duplicate_feedback (test_online_learning.LearningTests.test_checkpoint_roundtrip_and_duplicate_feedback) ... ok
+test_completed_reward_increases_weight (test_online_learning.LearningTests.test_completed_reward_increases_weight) ... ok
+test_future_outcomes_do_not_change_past_learning_or_positions (test_online_learning.LearningTests.test_future_outcomes_do_not_change_past_learning_or_positions) ... ok
+test_missing_outcomes_do_not_mutate_state (test_online_learning.LearningTests.test_missing_outcomes_do_not_mutate_state) ... ok
+test_unfinished_and_future_outcomes_rejected (test_online_learning.LearningTests.test_unfinished_and_future_outcomes_rejected) ... ok
+test_weight_bounds_under_extreme_scores (test_online_learning.LearningTests.test_weight_bounds_under_extreme_scores) ... ok
+test_band_skips_small_trade_but_never_blocks_full_exit (test_research_engine.ResearchTests.test_band_skips_small_trade_but_never_blocks_full_exit) ... ok
+test_cash_control_compounds_supplied_cash_return (test_research_engine.ResearchTests.test_cash_control_compounds_supplied_cash_return) ... ok
+test_cost_accounting_with_no_available_cash (test_research_engine.ResearchTests.test_cost_accounting_with_no_available_cash) ... ok
+test_dividend_accounting_prior_holders_only (test_research_engine.ResearchTests.test_dividend_accounting_prior_holders_only) ... ok
+test_dividend_features_do_not_double_count_adjustments (test_research_engine.ResearchTests.test_dividend_features_do_not_double_count_adjustments) ... ok
+test_duplicate_dates_rejected (test_research_engine.ResearchTests.test_duplicate_dates_rejected) ... ok
+test_future_prices_cannot_change_earlier_account_values (test_research_engine.ResearchTests.test_future_prices_cannot_change_earlier_account_values) ... ok
+test_invalid_settings_rejected (test_research_engine.ResearchTests.test_invalid_settings_rejected) ... ok
+test_lag_uses_older_timestamp (test_research_engine.ResearchTests.test_lag_uses_older_timestamp) ... ok
+test_signal_excludes_execution_day_price (test_research_engine.ResearchTests.test_signal_excludes_execution_day_price) ... ok
+test_sizing_cap_and_cash_invariants_during_extreme_market (test_research_engine.ResearchTests.test_sizing_cap_and_cash_invariants_during_extreme_market) ... ok
+test_default_retains_original_penalty (test_reward_ablation.RewardAblationTests.test_default_retains_original_penalty) ... ok
+test_neutral_feedback_remains_causal (test_reward_ablation.RewardAblationTests.test_neutral_feedback_remains_causal) ... ok
+test_neutral_reward_changes_only_downside_scoring (test_reward_ablation.RewardAblationTests.test_neutral_reward_changes_only_downside_scoring) ... ok
+test_old_checkpoint_defaults_to_original_rule (test_reward_ablation.RewardAblationTests.test_old_checkpoint_defaults_to_original_rule) ... ok
+test_reward_setting_survives_restore (test_reward_ablation.RewardAblationTests.test_reward_setting_survives_restore) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.262s
+
+OK
