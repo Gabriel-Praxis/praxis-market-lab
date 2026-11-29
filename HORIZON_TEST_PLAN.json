@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-29",
+  "status": "Fixed before this campaign; prior daily history has already been used. Intraday sample is a short exploratory plumbing test, not a profitability validation.",
+  "assets": ["SPY", "QQQ", "IWM"],
+  "weekly": {
+    "windows": [["later_used", "2018-01-01", "2025-12-31"], ["recent_used", "2026-01-01", "2026-09-30"]],
+    "cost_bps": [10, 50],
+    "cash_mode": "lagged_monthly_rf",
+    "rule": "Existing frozen daily features; rebalance on first observed session of each ISO week. First evaluation day initializes the portfolio. Preserve 9 original strategies and controls, 1-session signal lag, 95% cap, existing dividend convention. No weekly-trained learner."
+  },
+  "intraday": {
+    "source": "Yahoo chart public endpoint; 5-minute bars, trailing 60 days available at retrieval, no extended hours",
+    "cost_bps": [1, 5, 10],
+    "capital": 10000,
+    "cap": 0.95,
+    "rules": ["cash", "session_hold", "opening_range_breakout"],
+    "opening_range": "09:30 through 09:55 America/New_York bar highs. First completed bar closing above the range from 10:00 through 15:45 triggers entry at next 5-minute bar open. One long entry maximum per session; exit at 15:55 open. No stops or shorts.",
+    "session_hold": "Buy at 09:30 open; sell at 15:55 open; identical cap and costs.",
+    "eligible_sessions": "Exactly 78 contiguous 5-minute bars at 09:30 through 15:55, all finite positive OHLC, consistent highs/lows, nonnegative finite volume, timezone-aware unique ascending timestamps. Exclude and count incomplete, early-close or irregular sessions; do not infer cause. All sessions start/end flat.",
+    "cash": "Zero interest; dividends not credited for flat-overnight strategies.",
+    "metrics": "Total return, maximum marked-bar-close drawdown, trade count, costs, notional turnover. No annualized return or Sharpe on the short sample."
+  },
+  "selection": "Keep every comparison; no parameter search or strategy promotion. Report missing data and failures. No live orders, credentials, scheduled worker or news model."
+}

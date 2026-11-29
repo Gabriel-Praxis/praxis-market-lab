@@ -21,8 +21,11 @@ class Settings:
     rebalance_band: float = .05
     cost_bps: float = 10
     signal_lag: int = 1
+    rebalance_frequency: str = 'monthly'
 
     def validate(self):
+        if self.rebalance_frequency not in ('monthly', 'weekly'):
+            raise ValueError('Rebalance frequency must be monthly or weekly')
         numbers = (self.capital, self.cap, self.target_vol, self.rebalance_band, self.cost_bps)
         if not all(math.isfinite(x) for x in numbers):
             raise ValueError('Settings must be finite')
@@ -158,7 +161,9 @@ def run(rows, config=Settings(), start=None, end=None):
     for i in selected:
         row = rows[i]
         first = i == selected[0]
-        monthly = first or (row['date'].year, row['date'].month) != (rows[i-1]['date'].year, rows[i-1]['date'].month)
+        def period(day):
+            return day.isocalendar()[:2] if config.rebalance_frequency == 'weekly' else (day.year, day.month)
+        monthly = first or period(row['date']) != period(rows[i-1]['date'])
         f = features(rows, eq_index, cash_index, i, config) if monthly else None
         if monthly:
             signals.append(dict(execution_date=row['date'].isoformat(), **f))

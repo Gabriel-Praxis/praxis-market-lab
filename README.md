@@ -59,3 +59,11 @@ extracted archive's src directory to run the follow-up there.
 The paper dashboard is verified. The algorithm is not connected or running.
 See [PAPER_CONNECTION.md](PAPER_CONNECTION.md) for the read-only connection
 probe, private credential setup and remaining execution work.
+
+## Weekly and intraday campaign — November 29, 2026
+
+See [HORIZON_RESEARCH_REPORT.md](HORIZON_RESEARCH_REPORT.md) and
+[the interactive report](Horizon_Research_Report.html). The independent v5
+package preserves 108 weekly and 27 intraday comparisons, all inputs and
+reproduction code. The breakout lost in all nine asset/cost cases. No strategy
+is promoted; no paper orders or running worker are implied.
