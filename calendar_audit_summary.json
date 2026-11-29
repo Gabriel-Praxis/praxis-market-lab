@@ -1,0 +1,44 @@
+[
+  {
+    "asset": "SPY",
+    "start": "2026-09-03",
+    "end": "2026-11-27",
+    "expected_sessions": 60,
+    "complete_sessions": 59,
+    "scheduled_early_sessions": 1,
+    "wholly_missing_sessions": 0,
+    "missing_bar_count": 0,
+    "off_grid_bar_count": 0,
+    "invalid_bar_count": 2,
+    "non_session_rows": [],
+    "outside_audit_interval_rows": 0
+  },
+  {
+    "asset": "QQQ",
+    "start": "2026-09-03",
+    "end": "2026-11-27",
+    "expected_sessions": 60,
+    "complete_sessions": 60,
+    "scheduled_early_sessions": 1,
+    "wholly_missing_sessions": 0,
+    "missing_bar_count": 0,
+    "off_grid_bar_count": 0,
+    "invalid_bar_count": 0,
+    "non_session_rows": [],
+    "outside_audit_interval_rows": 0
+  },
+  {
+    "asset": "IWM",
+    "start": "2026-09-03",
+    "end": "2026-11-27",
+    "expected_sessions": 60,
+    "complete_sessions": 59,
+    "scheduled_early_sessions": 1,
+    "wholly_missing_sessions": 0,
+    "missing_bar_count": 0,
+    "off_grid_bar_count": 0,
+    "invalid_bar_count": 2,
+    "non_session_rows": [],
+    "outside_audit_interval_rows": 0
+  }
+]

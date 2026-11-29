@@ -1,0 +1,13 @@
+{
+  "strategy_rows": 81,
+  "repeated_v5_rows": 27,
+  "new_stress_rows": 54,
+  "maximum_v5_account_value_error": 0.0,
+  "input_sha256": {
+    "us_equity_schedule.csv": "1b5f0928b7aa270e4a1f24404a8f3d3217b191376e7ff659a0243d223217c923",
+    "SPY_5m.json": "66d676c843deef326438907abd0ce68ddc60e78c81c06b91811cf03e4cb005e8",
+    "QQQ_5m.json": "7c2720632d2c6f41cefaeac0854da60b3100c51a1662326b04c3cfacf2532fe7",
+    "IWM_5m.json": "14ca75999e55cbb790ddfed8b7cbb688d413e8f5b7e014e908d18ed881fde333"
+  },
+  "status": "Diagnostic reused sample; no policy promotion, new long history or forward trading"
+}

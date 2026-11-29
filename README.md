@@ -67,3 +67,11 @@ See [HORIZON_RESEARCH_REPORT.md](HORIZON_RESEARCH_REPORT.md) and
 package preserves 108 weekly and 27 intraday comparisons, all inputs and
 reproduction code. The breakout lost in all nine asset/cost cases. No strategy
 is promoted; no paper orders or running worker are implied.
+
+## Data and execution audit — November 29, 2026
+
+[Full findings](DATA_EXECUTION_REPORT.md) and [interactive report](Data_Execution_Report.html)
+retain the 81-row delay follow-up (27 repeated v5 baselines, 54 new rows), calendar
+checks and null bars. All 27 breakout cases lost. The v6 package replays offline.
+Longer history still needs authenticated access; the prospective design is not
+armed and no worker or simulated order has been started.

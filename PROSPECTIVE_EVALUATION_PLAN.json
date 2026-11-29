@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-29",
+  "status": "RESERVED DESIGN; NOT ARMED, COLLECTING OR TRADING",
+  "objective": "Prospective shadow evaluation of the already specified breakout and matched cash/session-hold controls. No profitable edge assumed.",
+  "earliest_start": "2026-11-30",
+  "start_rule": "After the local worker, private credentials, data entitlement and recovery checks are verified, record readiness UTC and select the next scheduled full regular session strictly after readiness. Before the first decision, write the fixed start/end calendar dates for the first 60 full scheduled sessions. No retrospective enrollment.",
+  "end_rule": "Evaluate the entire fixed 60-session block. Do not stop or change rules based on returns. If fewer than 60 sessions have sufficient verifiable records, report incomplete evidence rather than extend opportunistically.",
+  "assets": [
+    "SPY",
+    "QQQ",
+    "IWM"
+  ],
+  "primary": {
+    "entry_delay_bars": 1,
+    "cost_bps": 5,
+    "capital": 10000,
+    "cap": 0.95
+  },
+  "robustness_cost_bps": [
+    1,
+    10
+  ],
+  "policy": "Opening range 09:30\u201310:00, first completed close above opening high, earliest next-bar entry, latest signal 15:45, scheduled 15:55 open exit. One long entry per day, no leverage or overnight holdings. Source availability and actual signal/order timestamps must be recorded; assumed bar-open fills remain shadow fills.",
+  "controls": [
+    "cash",
+    "session_hold"
+  ],
+  "eligibility": "Decide full-length session eligibility from calendar known before open. Do not use knowledge of future missing bars to erase a day or a prior trade. On outages, keep actual decisions, mark missing/unresolved outcomes and report coverage; no invented fills.",
+  "data_feed": "Must be specified and verified before arming; do not silently combine Yahoo, IEX and SIP data. Different feed or policy requires a separate experiment.",
+  "provenance": "Preserve original observation/receipt time, bar interval, decision time, rule/source hashes, orders, outcomes, missingness and corrections. An after-the-fact downloaded price file does not prove the decision existed before its outcome.",
+  "promotion": "None automatic. Compare complete net-return, drawdown, exposure and turnover records with controls; keep the learner and any new candidate outside this fixed study.",
+  "source_sha256": {
+    "intraday_research.py": "1a1181e96182e4f351fe357babd52e4a073e005d5b9c1856cc27b31146db1486",
+    "research_engine.py": "9ae4e6bd132803990e99f6e25ce63549e031f1683d01965e04a284fe8a2c1a29"
+  },
+  "limitations": "This local manifest is a reproducible reservation, not third-party preregistration, independent timestamp attestation or an active service."
+}

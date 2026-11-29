@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-29",
+  "status": "Fixed before the audit and execution stress run; v5 performance already known. Diagnostic follow-up, not an untouched validation.",
+  "data": "Preserved v5 Yahoo 5-minute responses only. No new longer intraday history is claimed.",
+  "calendar": "Pinned exchange_calendars 4.13.4 XNYS regular US equity schedule, validated for key 2026 holidays/early closes against NYSE. Not an independent price vendor or halt feed.",
+  "audit_interval": ["2026-09-03", "2026-11-27"],
+  "assets": ["SPY", "QQQ", "IWM"],
+  "entry_delay_bars": [1, 2, 3],
+  "cost_bps": [1, 5, 10],
+  "stress_rules": "Preserve opening range, first signal and fixed 15:55 exit. Delay 1 means entry at signal-bar end (v5 next-open assumption); delays 2 and 3 add 5 and 10 minutes. Skip entries at or after scheduled exit. Delay applies only to breakout entry; cash and session_hold remain matched controls.",
+  "retention": "Retain all 81 strategy/scenario rows including 27 repeated v5 baselines. No parameter selection or policy promotion."
+}
