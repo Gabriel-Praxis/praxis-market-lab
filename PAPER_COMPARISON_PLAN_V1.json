@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "frozen_at": "2026-11-30T13:31:29.230193+00:00",
+  "status": "FROZEN_NOT_ENROLLED",
+  "feed": "iex",
+  "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM"
+  ],
+  "profiles": [
+    "daily",
+    "weekly",
+    "monthly",
+    "quarterly",
+    "yearly",
+    "longterm"
+  ],
+  "policies": [
+    "fixed_trend",
+    "adaptive_challenger",
+    "buy_and_hold",
+    "cash"
+  ],
+  "capital": "1000",
+  "allocation_budget": "900",
+  "one_way_cost_bps": [
+    5,
+    10,
+    25
+  ],
+  "primary_cost_bps": 5,
+  "fill_rule": "Next subsequently observed fresh IEX quote; buy ask, sell bid, plus modeled costs; whole shares; no missed-fill backfill",
+  "mark_rule": "Fresh observed IEX bid; sampled drawdown only; no dividend or cash-yield model",
+  "signal_rule": "Completed 200-session trend; adaptive mixture of trend and 63-session momentum using weights already known when the decision is recorded",
+  "passive_rule": "One initial allocation of at most 900 dollars, then hold; cash remains flat with zero yield",
+  "quote_max_age_seconds": 60,
+  "maximum_signal_wait_seconds": 300,
+  "minimum_observed_sessions": 60,
+  "minimum_scheduled_decisions": 5,
+  "review_drawdown_threshold": "-0.10",
+  "assessment": "Descriptive matched comparison only. Retain every policy, horizon, cost and gap. No automated promotion or claim of statistical significance.",
+  "news_rule": "Research metadata only. No news feature changes any execution or comparison policy in this protocol."
+}

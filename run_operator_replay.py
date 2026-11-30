@@ -63,7 +63,8 @@ def replay(out):
         worker.close()
     sources = ('execution_core.py', 'operator_broker.py', 'operator_worker.py',
                'operator_server.py', 'operator.js', 'operator.html', 'operator.css',
-               'test_operator.py', 'test_operator_hardening.py', 'run_operator_replay.py')
+               'test_operator.py', 'test_operator_hardening.py', 'run_operator_replay.py',
+               'trial_scorecard.py','research_news.py','PAPER_COMPARISON_PLAN_V1.json')
     root = Path(__file__).resolve().parent
     summary = dict(generated_at=datetime.now(timezone.utc).isoformat(), mode='OFFLINE MOCK FIXTURE',
                    actual_broker_requests=0, fixture_posts=fixture.post_count(), stages=len(observations),

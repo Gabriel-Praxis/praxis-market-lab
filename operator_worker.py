@@ -13,6 +13,7 @@ import re
 
 from execution_core import ACTIVE, CoreError, canonical, number, stamp, timestamp
 from operator_broker import PaperEngine, PaperIntent, SYMBOLS, cents
+from trial_scorecard import ShadowTrial, paper_accounting, schedule_key
 
 PROFILES = {'daily': 1, 'weekly': 5, 'monthly': 21, 'quarterly': 63,
             'yearly': 252, 'longterm': 504}
@@ -40,20 +41,7 @@ def safe_error(error):
 
 
 def period_key(profile, day):
-    if profile == 'daily':
-        return day.isoformat()
-    if profile == 'weekly':
-        iso = day.isocalendar()
-        return f'{iso.year}-W{iso.week:02}'
-    if profile == 'monthly':
-        return day.strftime('%Y-%m')
-    if profile == 'quarterly':
-        return f'{day.year}-Q{(day.month - 1)//3 + 1}'
-    if profile == 'yearly':
-        return str(day.year)
-    if profile == 'longterm':
-        return str(day.year // 2 * 2)
-    raise CoreError('INVALID_PROFILE')
+    return schedule_key(profile,day)
 
 
 def trend_signal(rows):
@@ -100,7 +88,7 @@ class Controls:
 
 
 class Worker:
-    def __init__(self, root, broker, controls, interval=60):
+    def __init__(self, root, broker, controls, interval=60, news=None):
         self.root, self.broker, self.controls = Path(root), broker, controls
         self.interval = max(30, interval)
         self.commands, self.stop_event = queue.Queue(maxsize=32), threading.Event()
@@ -113,6 +101,8 @@ class Worker:
         self.last_publish = 0
         self.account_connected = False
         self.market_connected = False
+        self.trial = None
+        self.news = news
 
     def open(self):
         self.root.mkdir(parents=True, exist_ok=True)
@@ -139,7 +129,7 @@ class Worker:
             old_weight REAL, new_weight REAL, protocol TEXT);
         ''')
         columns = {r[1] for r in self.db.execute('PRAGMA table_info(decisions)')}
-        for name in ('execution_payload', 'execution_client_id', 'observed_market_date', 'label_protocol'):
+        for name in ('execution_payload', 'execution_client_id', 'observed_market_date', 'label_protocol','execution_reference_quote'):
             if name not in columns:
                 self.db.execute('ALTER TABLE decisions ADD COLUMN ' + name + ' TEXT')
         columns = {r[1] for r in self.db.execute('PRAGMA table_info(feedback)')}
@@ -152,6 +142,11 @@ class Worker:
         if self.db.execute('SELECT 1 FROM feedback WHERE protocol IS NULL LIMIT 1').fetchone():
             # Preserve v1 outcomes and weights, but do not mix protocols silently.
             self.db.execute("UPDATE settings SET value='1' WHERE key='data_revision'")
+        self.db.executescript('''
+          CREATE TABLE IF NOT EXISTS paper_score_days(day TEXT PRIMARY KEY,at TEXT,marked_gross_pnl TEXT,book_equity TEXT);
+          CREATE TABLE IF NOT EXISTS paper_score_meta(key TEXT PRIMARY KEY,value TEXT);
+        ''')
+        self.trial=ShadowTrial(self.db)
         self.controls.disarm()
 
     def close(self):
@@ -192,17 +187,25 @@ class Worker:
         except queue.Full:
             raise CoreError('COMMAND_QUEUE_FULL') from None
 
-    def public_status(self):
+    def public_status(self,full_research=False):
         with self.status_lock:
             result = json.loads(json.dumps(self.cached))
         result.update(orders_enabled=self.controls.enabled(),
                       local_paper_capability=self.controls.capability)
+        result['news']=self.news.status() if self.news else dict(code='NOT_STARTED',items=[],sources=[],orders_enabled=False)
+        if not full_research and result.get('comparison'):
+            comparison=result['comparison']
+            comparison['book_count']=len(comparison['books'])
+            comparison.pop('books',None);comparison.pop('cohorts',None)
         if self.last_publish and time.monotonic() - self.last_publish > max(150, self.interval * 2.5):
             self.controls.disarm()
             result.update(connected=False, orders_enabled=False, account_connected=False,
                           market_data_connected=False, code='WORKER_EVIDENCE_STALE')
             if 'readiness' in result:
                 result['readiness'].update(account=False, market_data=False)
+            if result.get('paper_scorecard'):
+                result['paper_scorecard'].update(valid_mark=False,marked_gross_pnl=None,
+                                                realized_gross_pnl=None,unrealized_gross_pnl=None)
         return result
 
     def evidence(self):
@@ -216,6 +219,12 @@ class Worker:
                     source='Current cached worker observations, not a profit attestation',
                     omitted=['API keys','control token','account identifiers','balances','Windows paths'],
                     evidence={key:status[key] for key in fields if key in status})
+
+    def research_report(self):
+        status=self.public_status(full_research=True)
+        return dict(report='PRAXIS_SHADOW_RESEARCH_NOT_ACCOUNT_BALANCES',
+                    comparison=status.get('comparison'),news=status.get('news'),
+                    broker_account_values_included=False,orders_submitted_by_research=0)
 
     def owned_positions(self):
         held = {}
@@ -426,8 +435,8 @@ class Worker:
         if row['execution_payload']:
             intent = PaperIntent(**json.loads(row['execution_payload']))
         else:
-            self.db.execute('UPDATE decisions SET execution_payload=?,execution_client_id=? WHERE id=?',
-                            (canonical(intent.payload()), intent.client_id, row['id']))
+            self.db.execute('UPDATE decisions SET execution_payload=?,execution_client_id=?,execution_reference_quote=? WHERE id=?',
+                            (canonical(intent.payload()), intent.client_id, canonical(quote), row['id']))
         # Journal exists before any POST. Recovery never replays a new payload.
         result = self.engine.process(intent)
         self.db.execute('UPDATE decisions SET execution=? WHERE id=?', (result['state'], row['id']))
@@ -475,14 +484,21 @@ class Worker:
                 self.controls.disarm()
             self.snapshot['quotes'] = self.broker.quotes()
             self.handle_commands()
-            signals, day = {}, {}
+            signals, day, histories = {}, {}, {}
             for symbol in SYMBOLS:
-                signals[symbol] = self.collect_research(symbol, self.broker.daily_history(symbol))
+                history=self.broker.daily_history(symbol)
+                histories[symbol]=[stamp(r['t'])[:10] for r in history]
+                signals[symbol] = self.collect_research(symbol, history)
                 if self.snapshot['is_open']:
                     day[symbol] = self.intraday_shadow(symbol)
             self.market_connected = True
             if self.setting('data_revision') != '0':
                 self.controls.disarm()
+                self.trial.code='RESEARCH_BASIS_REVIEW_REQUIRED'
+            else:
+                weights={r['symbol']:r['trend_weight'] for r in self.db.execute('SELECT * FROM model')}
+                self.trial.tick(self.broker.now(),self.broker.local_now().date().isoformat(),
+                                self.snapshot['quotes'],signals,weights,histories,self.snapshot['is_open'])
             self.execute()
             self.sync_decisions()
             self.last_success = stamp(self.broker.now())
@@ -501,8 +517,27 @@ class Worker:
             now = stamp(self.broker.now())
         except Exception:
             now = None
+        references={r['execution_client_id']:json.loads(r['execution_reference_quote']) for r in self.db.execute(
+            'SELECT execution_client_id,execution_reference_quote FROM decisions WHERE execution_reference_quote IS NOT NULL')}
+        score=paper_accounting(self.engine.summary(),self.snapshot['quotes'] if self.snapshot else {},
+                               now,self.account_connected and self.account_owned(self.snapshot),references=references)
+        if score['valid_mark'] and self.snapshot and self.snapshot['is_open']:
+            equity=Decimal('1000')+number(score['marked_gross_pnl'])
+            old=self.db.execute("SELECT value FROM paper_score_meta WHERE key='peak'").fetchone()
+            peak=max(Decimal('1000'),number(old[0]) if old else Decimal('1000'),equity)
+            old_dd=self.db.execute("SELECT value FROM paper_score_meta WHERE key='drawdown'").fetchone()
+            dd=min(number(old_dd[0]) if old_dd else Decimal(0),equity/peak-1)
+            for key,value in (('peak',str(peak)),('drawdown',str(dd))):
+                self.db.execute('INSERT INTO paper_score_meta VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',(key,value))
+            self.db.execute('INSERT INTO paper_score_days VALUES (?,?,?,?) ON CONFLICT(day) DO UPDATE SET at=excluded.at,marked_gross_pnl=excluded.marked_gross_pnl,book_equity=excluded.book_equity',
+                            (self.broker.local_now().date().isoformat(),now,score['marked_gross_pnl'],str(equity)))
+        dd=self.db.execute("SELECT value FROM paper_score_meta WHERE key='drawdown'").fetchone()
+        score['sampled_gross_drawdown']=dd[0] if dd else None
+        score['broker_equity']=self.snapshot.get('broker_equity') if self.snapshot and self.account_connected else None
+        score['broker_equity_interpretation']='Private raw account value; not a cash-flow-adjusted return'
+        score['daily_marks']=[dict(r) for r in self.db.execute('SELECT * FROM paper_score_days ORDER BY day DESC LIMIT 90')]
         data = dict(mode='PAPER', connected=code == 'CHECK_SUCCEEDED', code=code,
-                    version=2, account_connected=self.account_connected,
+                    version=3, account_connected=self.account_connected,
                     market_data_connected=self.market_connected,
                     profile=self.setting('profile'), symbol=self.setting('symbol'), feed='iex',
                     last_success=self.last_success, checked_at=now,
@@ -521,6 +556,7 @@ class Worker:
                     model_updates=[dict(r) for r in self.db.execute(
                         'SELECT symbol,observed_at,old_weight,new_weight,protocol FROM model_updates ORDER BY rowid DESC LIMIT 12')],
                     label_protocol=LABEL_PROTOCOL,
+                    paper_scorecard=score,comparison=self.trial.summary(),
                     legacy_unlabeled_decisions=self.db.execute(
                         "SELECT COUNT(*) FROM decisions WHERE label_protocol IS NULL AND profile!='intraday'").fetchone()[0],
                     learning='Shadow feedback only; no automatic policy promotion')

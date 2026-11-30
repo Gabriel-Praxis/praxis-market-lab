@@ -185,6 +185,7 @@ class PaperBroker:
                     session_close=self.clock['next_close'], active=account['status'] == 'ACTIVE',
                     blocked=not (account['trading_blocked'] is False and account['account_blocked'] is False),
                     cash=str(number(account['cash'])), positions=held, quotes={},
+                    broker_equity=str(number(account['equity'])) if account.get('equity') is not None else None,
                     open_order_ids=[str(row['id']) for row in orders],
                     account_ref=hashlib.sha256(str(account['id']).encode()).hexdigest())
 

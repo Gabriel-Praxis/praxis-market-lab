@@ -36,6 +36,25 @@ class HardeningTests(unittest.TestCase):
             return original(service, method, path, params, body)
         self.f.broker.request = request
 
+    def test_post_freeze_worker_enrols_model_books_and_waits_for_next_quote_without_orders(self):
+        # Move the entire fixture by whole weeks, preserving its synthetic calendar.
+        self.f.time+=timedelta(weeks=48)
+        for row in self.f.rows:row['t']=stamp(datetime.fromisoformat(row['t'].replace('Z','+00:00'))+timedelta(weeks=48))
+        self.worker.tick()
+        status=self.worker.public_status()
+        self.assertEqual(status['code'],'CHECK_SUCCEEDED')
+        self.assertEqual(status['comparison']['book_count'],216)
+        first=self.worker.research_report()['comparison']
+        self.assertEqual(first['mode'],'PROSPECTIVE')
+        self.assertTrue(all(row['modeled_actions']==0 for row in first['books']))
+        self.f.time+=timedelta(minutes=1)
+        self.worker.tick()
+        second=self.worker.research_report()['comparison']
+        fixed=next(row for row in second['books'] if row['symbol']=='SPY' and row['profile']=='weekly' and row['cost_bps']==5 and row['policy']=='fixed_trend')
+        self.assertEqual(fixed['modeled_actions'],1)
+        self.assertFalse(self.worker.public_status()['orders_enabled'])
+        self.assertEqual(self.f.post_count(),0)
+
     def test_pause_invalidates_an_earlier_arm_even_if_pause_cannot_enter_full_queue(self):
         self.worker.tick()
         for _ in range(self.worker.commands.maxsize):
@@ -218,6 +237,40 @@ class HardeningTests(unittest.TestCase):
         self.assertTrue(result['checks'][0]['ok'])
         self.assertEqual(result['checks'][1]['code'],'HTTP_403')
         self.assertEqual(result['orders_submitted'],0)
+
+    def test_private_paper_mark_is_separate_from_shadow_research_and_redacted_exports(self):
+        original=self.f.broker.request
+        def account_value(service,method,path,params=None,body=None):
+            value=original(service,method,path,params,body)
+            if path=='/account':value['equity']='12500'
+            return value
+        self.f.broker.request=account_value
+        self.worker.tick();self.arm()
+        order=next(iter(self.f.orders.values()))
+        order.update(status='filled',filled_qty=order['qty'],filled_avg_price=order['limit_price'])
+        self.worker.tick()
+        score=self.worker.public_status()['paper_scorecard']
+        self.assertEqual(score['broker_equity'],'12500')
+        self.assertEqual(score['marked_gross_pnl'],'-0.08')
+        self.assertIsNone(score['net_pnl'])
+        for report in (self.worker.evidence(),self.worker.research_report()):
+            text=json.dumps(report)
+            self.assertNotIn('12500',text)
+            self.assertNotIn('broker_equity',text)
+
+    def test_default_comparison_status_is_compact_and_does_not_claim_backdated_enrolment(self):
+        self.worker.tick()
+        status=self.worker.public_status()
+        self.assertNotIn('books',status['comparison'])
+        full=self.worker.research_report()['comparison']
+        self.assertEqual(full['code'],'BEFORE_PLAN_FREEZE')
+        self.assertEqual(full['books'],[])
+
+    def test_ledger_or_research_review_prevents_new_model_enrolment(self):
+        self.worker.tick()
+        self.worker.db.execute("UPDATE settings SET value='1' WHERE key='data_revision'")
+        self.worker.tick()
+        self.assertEqual(self.worker.research_report()['comparison']['code'],'RESEARCH_BASIS_REVIEW_REQUIRED')
 
 
 if __name__=='__main__':unittest.main()

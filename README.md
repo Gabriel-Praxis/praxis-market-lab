@@ -11,26 +11,34 @@ and authenticated execution verification are still outstanding.
 
 ## Phone-controlled paper operator — November 30, 2026
 
-[Interactive preview](Operator_Preview_v2.html), [build report](Operator_Build_Report.html),
-[Windows setup](OPERATOR_SETUP.md) and [complete package](Praxis_Paper_Operator_Windows_v2.zip).
-The preview uses invented fixtures and cannot connect to an account. V2 adds
-expiring commands, pause precedence, order recovery during quote outages,
-strictly future-session feedback and a redacted evidence download.
-[Changes and upgrade boundaries](OPERATOR_V2_CHANGES.md) retain the v1 gaps and fixes.
+[Interactive v3 preview](Operator_Preview_v3.html), [build report](Operator_Build_Report.html),
+[Windows setup](OPERATOR_SETUP.md) and [complete v3 package](Praxis_Paper_Operator_Windows_v3.zip).
+The preview uses invented fixtures and cannot connect to an account.
+[V3 methods and upgrade boundaries](OPERATOR_V3_CHANGES.md) document the private
+fill scorecard, frozen controls and timestamped official-source news journal.
 
-The separate worker includes fixed-host paper orders, explicit IEX data,
-SQLite execution/research journals, one selected ETF trend schedule,
-intraday shadow observations, delayed shadow feedback, local DPAPI preparation
-and token-authenticated phone controls. It starts disarmed; order submission
-requires both the local `--paper-orders` flag and deliberate phone arming.
-Research weights cannot change the execution policy. Day trading remains
-shadow-only; long-horizon labels need actual future sessions.
+The [public-news brief workflow](https://github.com/Gabriel-Praxis/praxis-market-lab/actions/workflows/news-research.yml)
+can collect Federal Reserve and BEA headlines while the Windows PC is off.
+Open a completed run's summary on a phone; saved artifacts last seven days.
+It has no broker credentials or order capability. Each run is a separate
+snapshot, and scheduled execution may be delayed. A [dated source check](News_Brief_Snapshot_v3.html)
+is preserved separately from the latest run.
 
-121 targeted software checks ran: 120 passed, and the native Windows DPAPI
-round-trip check was skipped on Linux. Six replay stages use mocked API
-responses and no actual broker requests. No new worker is installed on the
-user PC, no order has been submitted to Alpaca, boot recovery remains
-unverified, and no profitable edge has been established.
+The Windows worker retains fixed-host paper orders, explicit IEX data,
+SQLite journals, one selected ETF trend schedule, delayed shadow feedback,
+DPAPI preparation and token-authenticated phone controls. It starts disarmed;
+orders require both the local `--paper-orders` flag and deliberate phone arming.
+Research weights and news cannot change the execution policy. Day trading
+remains shadow-only; long-horizon labels need actual future sessions.
+
+The v3 targeted software suite contains 159 checks; local Linux verification
+passes 158 and explicitly skips the native Windows DPAPI test. The separate
+Windows/Linux [CI jobs](https://github.com/Gabriel-Praxis/praxis-market-lab/actions/workflows/operator-checks.yml)
+show native-platform outcomes. Six integration replay stages and five research
+observation stages use fixtures, with zero actual broker requests. No new
+worker is installed on the user's PC; no order or profitable edge is established.
+Boot recovery remains unverified. Earlier [v2 changes](OPERATOR_V2_CHANGES.md)
+and [v2 report](Operator_Build_Report_v2.html) remain archived.
 
 ## Research finding
 
@@ -129,4 +137,5 @@ cover 16 original releases and eight eligible annual-revenue comparisons. No
 eligible midpoint cuts occur, so the news cut-veto is identical to the price-only
 control; this sample cannot identify incremental news value. The v7 archive
 retains factual fields, source hashes, exclusions and offline reproduction.
-No trained predictor, live news monitor or paper orders are claimed.
+That historical pilot establishes no trained predictor or paper orders.
+The separate v3 public-news observation service is described above.

@@ -69,7 +69,7 @@ the original v1 monitor; v3 diagnostics were run as a separate drop-in tool.
 
 ## New operator build, separate from the connected monitor
 
-The [operator build report](Operator_Build_Report.html), [phone preview](Operator_Preview.html)
+The [operator build report](Operator_Build_Report.html), [phone preview](Operator_Preview_v3.html)
 and [setup guide](OPERATOR_SETUP.md) describe the new worker and its limits.
 It includes a fixed paper adapter, IEX reads, durable execution/research state,
 multiple observation schedules, bounded shadow feedback and token phone controls.
@@ -80,6 +80,10 @@ been submitted. Parent/administrator approval is still needed for boot setup.
 
 The previous monitor remains read-only. Its successful connection does not
 prove that the new worker, market data or paper execution are connected.
+
+The v3 public-news workflow collects official RSS without broker access and
+can run independently of Windows. Its public summaries do not mean the private
+worker has been installed. See [v3 methods](OPERATOR_V3_CHANGES.md).
 
 GitHub Pages remains the public report, not a secret store or trading server.
 The paper dashboard does not simulate dividends; keep a separate total-return

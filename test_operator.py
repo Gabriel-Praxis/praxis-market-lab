@@ -415,6 +415,15 @@ class HTTPTests(unittest.TestCase):
             self.assertEqual(value['report'],'PRAXIS_PAPER_OPERATOR_REDACTED_EVIDENCE')
             self.assertNotIn(self.token,json.dumps(value))
 
+    def test_research_download_requires_pairing_and_has_no_broker_account_values(self):
+        with self.request('/api/research',headers={'Authorization':'wrong'}) as response:
+            self.assertEqual(response.status,401)
+        with self.request('/api/research') as response:
+            self.assertEqual(response.status,200)
+            value=json.load(response)
+            self.assertFalse(value['broker_account_values_included'])
+            self.assertEqual(value['orders_submitted_by_research'],0)
+
     def test_valid_phone_command_is_queued_not_reported_executed(self):
         with self.request('/api/control','POST','{"action":"pause"}',
                           {'Origin':'https://example.tail123.ts.net','Content-Type':'application/json'}) as response:

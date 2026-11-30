@@ -14,7 +14,7 @@ You cannot remotely power on a shut-down PC through this dashboard.
 
 ## 1. Install as your normal Windows user
 
-Download [Praxis_Paper_Operator_Windows_v2.zip](Praxis_Paper_Operator_Windows_v2.zip)
+Download [Praxis_Paper_Operator_Windows_v3.zip](Praxis_Paper_Operator_Windows_v3.zip)
 and extract the complete folder. Use your normal account, not a different
 administrator account. Keep the previous monitor folder intact as a rollback.
 The package uses only Python's standard library; do not install Python packages.
@@ -22,7 +22,7 @@ The package uses only Python's standard library; do not install Python packages.
 Open PowerShell **in the extracted `Praxis_Paper_Operator` folder**. First run:
 
 ```powershell
-py -3 -m unittest test_operator test_operator_hardening test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
+py -3 -m unittest test_operator test_operator_hardening test_trial_scorecard test_news_research test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
 ```
 
 Then prepare the local protected configuration:
@@ -68,6 +68,10 @@ field. This is not an API key. Keep it private. It is stored in that browser
 tab's session storage and must be entered again when the session ends.
 Re-running `--configure` rotates it; stop/restart the service afterward.
 
+The local public-news reader starts independently and needs no broker keys.
+Use `--no-news` with `--run` to disable it. The paired page also links to
+GitHub-hosted public-news summaries that can run while Windows is off.
+
 Wait for fresh account/data evidence. The page should say paper checks
 succeeded, feed IEX, new orders disabled, and show observations across the
 research schedules. On the first run there are **zero matured future labels**.
@@ -91,6 +95,9 @@ V2 controls other than pause expire after 30 seconds in the queue. Pause
 invalidates previous arm requests immediately, including when the queue is
 full. An expired/refused command does not establish a broker action. Check
 fresh worker evidence before retrying; never blindly resend an order.
+
+For v3 accounting, frozen comparisons, news and upgrade instructions, read
+[OPERATOR_V3_CHANGES.md](OPERATOR_V3_CHANGES.md). Preserve all private state.
 
 For an operator-v1 upgrade, read [OPERATOR_V2_CHANGES.md](OPERATOR_V2_CHANGES.md)
 first. Preserve the complete private directory and every unresolved order.
@@ -188,7 +195,8 @@ broker positions/orders; reverting the screen does not change the account.
 ## Verification boundaries
 
 The development checks use mocked broker/data responses and a real local HTTP
-listener. They do not prove native Windows DPAPI, account permissions,
+listener. Linux checks do not prove native Windows DPAPI; the separate Windows CI job
+checks its native round trip. Neither CI job proves account permissions,
 authenticated order submission, real quote latency, a successful reboot, or
 profitability. No new worker has been installed on your PC by this build.
 Paper testing uses virtual money; no live endpoint exists in this adapter.

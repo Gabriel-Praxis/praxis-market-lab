@@ -22,6 +22,7 @@ from operator_broker import AdapterError, PaperBroker, PAPER
 from operator_worker import Controls, Worker, safe_error
 from paper_dashboard import hidden_credentials
 from windows_autostart import current_sid, dpapi, task_xml, NS
+from research_news import NewsCollector
 
 ROOT = Path(__file__).resolve().parent
 PRIVATE = ROOT / 'operator_private'
@@ -179,11 +180,13 @@ def make_server(worker, token, tailscale_host='', port=8765):
                     return self.send(403, {'code': 'CROSS_SITE_REFUSED'})
                 name, mime = ASSETS[self.path]
                 return self.send(200, (ROOT / name).read_bytes(), mime)
-            if self.path not in ('/api/status', '/api/evidence'):
+            if self.path not in ('/api/status', '/api/evidence','/api/research'):
                 return self.send(404, {'code': 'NOT_FOUND'})
             if not self.authenticated() or self.headers.get('Sec-Fetch-Site') == 'cross-site':
                 return self.send(401, {'code': 'PAIR_PHONE_LOCALLY'})
-            return self.send(200, worker.evidence() if self.path == '/api/evidence' else worker.public_status())
+            value=(worker.evidence() if self.path=='/api/evidence' else
+                   worker.research_report() if self.path=='/api/research' else worker.public_status())
+            return self.send(200,value)
 
         def do_POST(self):
             if self.path != '/api/control':
@@ -227,6 +230,7 @@ def main(argv=None):
     action.add_argument('--diagnose', action='store_true')
     parser.add_argument('--paper-orders', action='store_true')
     parser.add_argument('--private-dir', type=Path, default=PRIVATE)
+    parser.add_argument('--no-news',action='store_true',help='Disable the independent public RSS reader')
     args = parser.parse_args(argv)
     try:
         if args.configure:
@@ -254,9 +258,11 @@ def main(argv=None):
         controls = Controls(args.paper_orders)
         broker = PaperBroker(config['key'], config['secret'], can_submit=controls.enabled,
                              can_cancel=lambda: controls.capability)
-        worker = Worker(args.private_dir, broker, controls)
+        news=None if args.no_news else NewsCollector(args.private_dir)
+        worker = Worker(args.private_dir, broker, controls,news=news)
         server = make_server(worker, config['control_token'], config['tailscale_host'])
         worker.start()
+        if news:news.start()
         print('Open http://127.0.0.1:8765/ . Starts DISARMED; IEX data; PAPER ONLY.')
         print('Use --pair in a second local terminal for the phone control token.')
         print('Ctrl+C stops the worker. Pause never closes positions or reverses in-flight orders.')
@@ -270,6 +276,7 @@ def main(argv=None):
             pass
         finally:
             worker.stop()
+            if news:news.stop()
             server.server_close()
         return 0
     except (Exception, KeyboardInterrupt):

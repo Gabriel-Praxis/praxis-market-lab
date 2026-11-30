@@ -1,4 +1,4 @@
-# Operator build v2 — methods and limits
+# Operator build v3 — methods and limits
 
 ## Evidence levels
 
@@ -108,10 +108,12 @@ previous and next weight, base/target closes and dates, and protocol. Higher-hor
 do not update weights again. This is bounded reward feedback, not a validated
 reinforcement-learning trading policy. It never promotes itself into execution.
 
-News/OSINT remains offline in the existing SEC/guidance research. This service
-does not ingest a real-time news feed, infer headline surprises, discover new
-strategies or claim a news edge. A future experiment needs timestamped inputs,
-frozen rules, a feed-specific evaluation and an independent control.
+V3 adds a persistent official-source RSS observation journal and an independent
+public-only GitHub brief. Topic metadata cannot change a policy. The private
+paper scorecard and 216 frozen shadow model books have distinct accounting
+and availability boundaries. See [the full v3 protocol](OPERATOR_V3_CHANGES.md)
+and [frozen plan](PAPER_COMPARISON_PLAN_V1.json). No news edge, statistically
+validated winner or automatic promotion is claimed.
 
 ## Phone and Windows boundary
 
