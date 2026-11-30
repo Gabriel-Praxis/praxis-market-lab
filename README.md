@@ -60,6 +60,12 @@ The paper dashboard is verified. The algorithm is not connected or running.
 See [PAPER_CONNECTION.md](PAPER_CONNECTION.md) for the read-only connection
 probe, private credential setup and remaining execution work.
 
+For a continuing read-only monitor on Windows and private phone access, use
+[WINDOWS_PHONE_SETUP.md](WINDOWS_PHONE_SETUP.md) and
+[the small Windows package](Praxis_Paper_Dashboard_Windows_v1.zip).
+It requires only Python's standard library. Trading, durable collection,
+automatic learning and automatic restart remain unimplemented.
+
 ## Weekly and intraday campaign — November 29, 2026
 
 See [HORIZON_RESEARCH_REPORT.md](HORIZON_RESEARCH_REPORT.md) and

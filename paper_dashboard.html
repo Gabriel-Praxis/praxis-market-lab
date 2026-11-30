@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Praxis — Private Paper Monitor</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/dashboard.css"><script src="/dashboard.js" defer></script></head>
+<body><main>
+<header><a class="brand" href="/">PRAXIS <span>MARKET LAB</span></a><span class="tag">PRIVATE MONITOR</span></header>
+<p class="eyebrow">YOUR WINDOWS COMPUTER / PAPER ACCOUNT</p>
+<h1>The connection<br><em>comes first.</em></h1>
+<p class="intro">A private window into the paper account. Account checks continue while this program is running.</p>
+<section id="connection" class="connection" aria-live="polite"><span id="signal" class="signal"></span><div><h2 id="connection-title">Waiting for the first check</h2><p id="connection-detail">No successful connection has been verified yet.</p></div></section>
+<p id="browser-warning" class="warning" hidden></p>
+<div class="metrics">
+<article><p class="label">BROKER ACCOUNT</p><strong id="account">—</strong><p>Paper endpoint only</p></article>
+<article><p class="label">MARKET CLOCK</p><strong id="market">—</strong><p id="market-time">Awaiting broker evidence</p></article>
+<article><p class="label">POSITIONS</p><strong id="positions">—</strong><p>Count, not a trade signal</p></article>
+<article><p class="label">OPEN ORDERS</p><strong id="orders">—</strong><p id="order-note">Read from the paper account</p></article>
+</div>
+<section class="operations"><div><p class="label">EXECUTION STATUS</p><h2>Trading worker: not implemented.</h2><p>This monitor cannot place, cancel or change orders. The learning models remain offline research; no continuous learning or prospective trading experiment is running here.</p></div><div class="checklist"><p><span>Order submission</span><strong>Disabled</strong></p><p><span>Automatic learning</span><strong>Offline only</strong></p><p><span>Broker polling</span><strong id="poll-interval">60 seconds</strong></p></div></section>
+<section class="timestamps"><div><p class="label">LAST SUCCESSFUL CHECK</p><p id="last-success">None yet</p></div><div><p class="label">SNAPSHOT AGE</p><p id="age">Unknown</p></div><div><p class="label">DASHBOARD RESPONSE</p><p id="browser-time">Waiting</p></div></section>
+<footer><p>Keep Windows awake, connected and running this program. Private access is controlled by Tailscale and its access rules; this application has no separate login.</p><p>Paper simulation uses virtual money. This connection is an engineering check, not evidence of profitable trades.</p></footer>
+<noscript><p class="warning">Enable JavaScript to view current status. This page has no current account data without it.</p></noscript>
+</main></body></html>

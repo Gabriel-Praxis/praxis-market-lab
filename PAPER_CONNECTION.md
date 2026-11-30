@@ -33,6 +33,15 @@ Eight mocked software tests verify the restrictions and response handling.
 They do not establish authenticated API connectivity. Only a successful run
 with your paper credentials can establish that.
 
+## Private monitor on Windows and phone
+
+The new [Windows + phone setup guide](WINDOWS_PHONE_SETUP.md) provides a
+continuing read-only monitor with hidden credential prompts, a local mobile
+dashboard and private Tailscale Serve instructions. It is downloadable as
+`Praxis_Paper_Dashboard_Windows_v1.zip`. Demo mode works without credentials.
+Publishing this software does not establish that it is installed, connected
+or running on the user's computer. It has no order API or trading worker.
+
 ## Staged scope
 
 1. Verify the read-only connection.
