@@ -1,0 +1,35 @@
+name: Public-source news research
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23,53 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'research_news.py'
+      - 'collect_public_news.py'
+      - '.github/workflows/news-research.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-news-research
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Observe official public RSS without broker credentials
+        run: python collect_public_news.py --out news-run
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: public-news-observation
+          path: news-run/
+          retention-days: 7
