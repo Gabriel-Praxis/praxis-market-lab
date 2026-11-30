@@ -23,7 +23,7 @@ Keep this service private: use **Serve**, not the public-sharing **Funnel** comm
 
 Download this small package:
 
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v4.zip
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v5.zip
 
 In File Explorer, use **Extract All**. Open the extracted folder containing
 `paper_dashboard.py`, `alpaca_paper_check.py`, the HTML/CSS/JavaScript files and

@@ -10,6 +10,34 @@ Windows DPAPI protects the saved paper credentials for the same Windows user;
 Tailscale unattended mode keeps the private network available at the sign-in
 screen. The existing private Serve proxy remains on local port 8765.
 
+## Quick installation with v5
+
+The included `install_windows_startup.cmd` performs preparation, task import
+and the Tailscale unattended setting. Run it locally as your own Windows user
+with administrator access. This assistant cannot operate your personal PC.
+
+1. Download and extract the v5 ZIP linked below into a permanent folder.
+2. Right-click `install_windows_startup.cmd` and choose **Run as administrator**.
+3. Enter the paper key and secret into the Python hidden prompts. After the
+   account check and encryption succeed, **Windows Schtasks.exe** prompts for
+   your **Windows account password**, not a PIN or an Alpaca secret. The
+   installer passes only the literal `*` password-prompt marker; it does not
+   receive the account password or put it in a command line or a file.
+4. When the installer pauses, stop the old dashboard PowerShell process with
+   **Ctrl+C**, then return to the installer and press a key to start the task.
+5. Verify the connected phone dashboard and then perform the real reboot test
+   in section 6. Setup is incomplete until that test passes.
+
+The installer refuses to overwrite an existing task with the same name and
+stops on failed preparation, registration, unattended configuration or task
+start. It reports partial completion when a later step fails. It does not
+reboot the PC, change sleep settings, enable public sharing, or turn on trading.
+If a task already exists, use the manual review/update instructions below.
+The native Windows command is documented at
+https://learn.microsoft.com/en-us/windows/win32/taskschd/schtasks.
+
+The steps below remain an alternative for manual setup and troubleshooting.
+
 ## Requirements
 
 - Python and Tailscale are already installed on the personal Windows computer.
@@ -26,7 +54,7 @@ screen. The existing private Serve proxy remains on local port 8765.
 
 Download and extract:
 
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v4.zip
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v5.zip
 
 Put it in a permanent folder rather than a temporary ZIP preview. The existing
 manual installation can continue running during preparation. For download and extraction, open PowerShell and paste:
@@ -34,10 +62,10 @@ manual installation can continue running during preparation. For download and ex
 ```powershell
 & {
     $ErrorActionPreference = 'Stop'
-    $praxisStartup = Join-Path $env:LOCALAPPDATA 'PraxisMarketLab\paper-monitor-v4'
+    $praxisStartup = Join-Path $env:LOCALAPPDATA 'PraxisMarketLab\paper-monitor-v5'
     New-Item -ItemType Directory -Path $praxisStartup -Force | Out-Null
-    $praxisArchive = Join-Path $praxisStartup 'dashboard-v4.zip'
-    Invoke-WebRequest -UseBasicParsing -Uri 'https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v4.zip' -OutFile $praxisArchive
+    $praxisArchive = Join-Path $praxisStartup 'dashboard-v5.zip'
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v5.zip' -OutFile $praxisArchive
     Expand-Archive -LiteralPath $praxisArchive -DestinationPath $praxisStartup -Force
     py -3 (Join-Path $praxisStartup 'Praxis_Paper_Dashboard\windows_autostart.py') --prepare
 }
@@ -46,7 +74,7 @@ manual installation can continue running during preparation. For download and ex
 This downloads and runs the project's preparation tool; it does not register
 a task, change Tailscale settings, restart the PC or alter sleep settings.
 The ZIP's hash is provided separately at
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v4.zip.sha256
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v5.zip.sha256
 because a package cannot contain its own final hash. Existing `paper_private` contents
 are not part of the ZIP.
 
@@ -76,7 +104,7 @@ or change the private site into a public site.
 
 1. Open Start, search **Task Scheduler**, right-click it, and select **Run as administrator**.
 2. Select **Task Scheduler Library**, then **Import Task** in the Actions panel.
-3. Select the XML path printed by preparation. It is inside the v4 program's
+3. Select the XML path printed by preparation. It is inside the v5 program's
    `paper_private` folder. You may need to paste that path into the file picker.
 4. Name the task **Praxis Paper Monitor**. Keep its Windows user account as
    the same user that prepared the credential store.

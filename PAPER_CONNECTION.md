@@ -60,7 +60,7 @@ with your paper credentials can establish that.
 The new [Windows + phone setup guide](WINDOWS_PHONE_SETUP.md) provides a
 continuing read-only monitor with hidden credential prompts, a local mobile
 dashboard and private Tailscale Serve instructions. It is downloadable as
-`Praxis_Paper_Dashboard_Windows_v4.zip`. Demo mode works without credentials.
+`Praxis_Paper_Dashboard_Windows_v5.zip`. Demo mode works without credentials.
 Publishing this software does not establish that it is installed, connected
 or running on a computer. The user's installation is evidenced separately
 above. It has no order API or trading worker. The user is currently running
