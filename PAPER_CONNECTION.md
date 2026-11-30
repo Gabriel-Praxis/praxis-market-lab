@@ -71,9 +71,12 @@ the original v1 monitor; v3 diagnostics were run as a separate drop-in tool.
 1. Completed: verify the read-only connection and private phone access.
 2. Host chosen: the user's Windows computer. [Boot-task preparation and encrypted credentials](WINDOWS_AUTOSTART.md)
    are implemented in v4, but are not installed or reboot-verified on the PC.
-   Durable research/trading logs and a trading worker remain unimplemented.
-3. Implement order intent, duplicate prevention, reconciliation, partial-fill
-   handling and recovery. Verify these before unattended paper orders.
+   An offline [execution journal and safety core](EXECUTION_FOUNDATION.md)
+   is implemented and tested; authenticated order submission and a continuing
+   trading worker remain unimplemented.
+3. Offline simulation now verifies intent logging, duplicate prevention,
+   reconciliation, partial fills and interruption recovery. A real paper-only
+   adapter and integration verification are still required before paper orders.
 4. Connect the existing monthly ETF strategies and keep independent controls.
 5. Add separate weekly and intraday strategies, data and evaluation logs.
 

@@ -70,6 +70,16 @@ automatic learning remain unimplemented. [Windows boot setup](WINDOWS_AUTOSTART.
 provides an encrypted credential loader and an importable scheduled task;
 installation and a real reboot test are still required on the user PC.
 
+## Execution-safety foundation — November 29, 2026
+
+[Report](Execution_Foundation_Report.html) and [methods](EXECUTION_FOUNDATION.md)
+cover the durable SQLite intent journal, duplicate prevention, risk limits,
+partial-fill accounting and interruption recovery. The separate
+[offline package](Execution_Safety_Foundation_v1.zip) needs no credentials.
+27 new software checks and eight deterministic fixtures test behavior; they
+do not establish profitability. No broker order transport or continuing
+trading worker is connected. The existing account monitor is unchanged.
+
 ## Weekly and intraday campaign — November 29, 2026
 
 See [HORIZON_RESEARCH_REPORT.md](HORIZON_RESEARCH_REPORT.md) and

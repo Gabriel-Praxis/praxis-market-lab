@@ -1,0 +1,112 @@
+{
+  "status": "OFFLINE ENGINEERING FIXTURES; no market data, credentials or broker orders",
+  "generated_at": "2026-11-30T02:21:55.205374+00:00",
+  "fixture_clock": "Synthetic 2026-01-02 UTC clock; not actual observation times",
+  "fixture_prices": "All symbols use artificial $100 marks; no realistic fill or profitability claim",
+  "case_count": 8,
+  "passed": 8,
+  "cases": [
+    {
+      "case": "restart_and_partial_fills",
+      "passed": true,
+      "state": "FILLED",
+      "reason": null,
+      "simulated_submission_attempts": 1,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 5,
+      "ledger": "restart_and_partial_fills.sqlite",
+      "audit": "restart_and_partial_fills.json"
+    },
+    {
+      "case": "accepted_response_lost",
+      "passed": true,
+      "state": "OPEN",
+      "reason": null,
+      "simulated_submission_attempts": 1,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 4,
+      "ledger": "accepted_response_lost.sqlite",
+      "audit": "accepted_response_lost.json"
+    },
+    {
+      "case": "crash_before_acceptance",
+      "passed": true,
+      "state": "UNKNOWN",
+      "reason": "MANUAL_REVIEW_REQUIRED",
+      "simulated_submission_attempts": 1,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 4,
+      "ledger": "crash_before_acceptance.sqlite",
+      "audit": "crash_before_acceptance.json"
+    },
+    {
+      "case": "oversized_order",
+      "passed": true,
+      "state": "BLOCKED",
+      "reason": "ORDER_LIMIT",
+      "simulated_submission_attempts": 0,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 2,
+      "ledger": "oversized_order.sqlite",
+      "audit": "oversized_order.json"
+    },
+    {
+      "case": "stale_quote",
+      "passed": true,
+      "state": "BLOCKED",
+      "reason": "STALE_OR_INVALID_QUOTE",
+      "simulated_submission_attempts": 0,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 2,
+      "ledger": "stale_quote.sqlite",
+      "audit": "stale_quote.json"
+    },
+    {
+      "case": "short_sale",
+      "passed": true,
+      "state": "BLOCKED",
+      "reason": "SHORT_SALE_BLOCKED",
+      "simulated_submission_attempts": 0,
+      "paused": false,
+      "intent_count": 1,
+      "event_count": 2,
+      "ledger": "short_sale.sqlite",
+      "audit": "short_sale.json"
+    },
+    {
+      "case": "paused_worker",
+      "passed": true,
+      "state": "BLOCKED",
+      "reason": "PAUSED",
+      "simulated_submission_attempts": 0,
+      "paused": true,
+      "intent_count": 1,
+      "event_count": 3,
+      "ledger": "paused_worker.sqlite",
+      "audit": "paused_worker.json"
+    },
+    {
+      "case": "invalid_fill_price",
+      "passed": true,
+      "state": "OPEN",
+      "reason": null,
+      "simulated_submission_attempts": 1,
+      "paused": true,
+      "intent_count": 1,
+      "event_count": 4,
+      "ledger": "invalid_fill_price.sqlite",
+      "audit": "invalid_fill_price.json"
+    }
+  ],
+  "source_sha256": {
+    "execution_core.py": "04b6e4cf25b394c286aa5b0231da25d97740baeb098523a14d5a16e3728411d9",
+    "execution_simulator.py": "da2e42372277d495c13f19674477d2978671a2950319261233a1e8b959dcd1b6",
+    "run_execution_demo.py": "0607481a05ae4ed90c3438ee180884895bcf2739d74c7b0070aa1b1a0488e8a0",
+    "test_execution_core.py": "828f39ad013d8fbf92f7ddce49b4492eca50306e630ee2be43470cdd5dcdb6c6"
+  }
+}
