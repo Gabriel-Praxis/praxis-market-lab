@@ -11,7 +11,7 @@ and authenticated execution verification are still outstanding.
 
 ## Phone-controlled paper operator — November 30, 2026
 
-[Interactive v3 preview](Operator_Preview_v3.html), [build report](Operator_Build_Report.html),
+[Interactive v3 preview](Operator_Preview_v3.html), [build report](Operator_Build_Report_v3.html),
 [Windows setup](OPERATOR_SETUP.md) and [complete v3 package](Praxis_Paper_Operator_Windows_v3.zip).
 The preview uses invented fixtures and cannot connect to an account.
 [V3 methods and upgrade boundaries](OPERATOR_V3_CHANGES.md) document the private
@@ -34,7 +34,9 @@ remains shadow-only; long-horizon labels need actual future sessions.
 The v3 targeted software suite contains 159 checks; local Linux verification
 passes 158 and explicitly skips the native Windows DPAPI test. The separate
 Windows/Linux [CI jobs](https://github.com/Gabriel-Praxis/praxis-market-lab/actions/workflows/operator-checks.yml)
-show native-platform outcomes. Six integration replay stages and five research
+passed on both systems: Windows passed all 159 checks, including native DPAPI;
+Linux passed 158 with one Windows-only skip. [Exact verification](OPERATOR_V3_VERIFICATION.md)
+links the run and first hosted public-news observation. Six integration replay stages and five research
 observation stages use fixtures, with zero actual broker requests. No new
 worker is installed on the user's PC; no order or profitable edge is established.
 Boot recovery remains unverified. Earlier [v2 changes](OPERATOR_V2_CHANGES.md)

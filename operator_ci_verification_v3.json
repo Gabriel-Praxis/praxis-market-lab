@@ -1,0 +1,85 @@
+{
+  "verified_at": "2026-11-30T13:41:49.232153+00:00",
+  "source_commit": "15eab0c8c6d38d47fdc18b217f06a608dca368b6",
+  "software_run": {
+    "id": 46430238492,
+    "url": "https://github.com/Gabriel-Praxis/praxis-market-lab/actions/runs/46430238492",
+    "jobs": [
+      {
+        "job_id": 141887737303,
+        "job_name": "offline-checks (windows-latest)",
+        "url": "https://github.com/Gabriel-Praxis/praxis-market-lab/actions/runs/46430238492/job/141887737303",
+        "conclusion": "success",
+        "tests_run": 159,
+        "passed": 159,
+        "skipped": 0,
+        "native_dpapi": "PASSED",
+        "offline_operator_replay": "PASSED",
+        "offline_research_replay": "PASSED"
+      },
+      {
+        "job_id": 141887737721,
+        "job_name": "offline-checks (ubuntu-latest)",
+        "url": "https://github.com/Gabriel-Praxis/praxis-market-lab/actions/runs/46430238492/job/141887737721",
+        "conclusion": "success",
+        "tests_run": 159,
+        "passed": 158,
+        "skipped": 1,
+        "native_dpapi": "SKIPPED_WINDOWS_ONLY",
+        "offline_operator_replay": "PASSED",
+        "offline_research_replay": "PASSED"
+      }
+    ]
+  },
+  "first_hosted_news_run": {
+    "id": 46430238430,
+    "url": "https://github.com/Gabriel-Praxis/praxis-market-lab/actions/runs/46430238430",
+    "trigger": "push; first cron execution not yet observed",
+    "checked_at": "2026-11-30T13:37:25.186817+00:00",
+    "sources": [
+      {
+        "source": "fed",
+        "ok": true,
+        "observed_at": "2026-11-30T13:37:24.768327+00:00",
+        "raw_sha256": "b0b75fbd438ed27fdec21887552a2f62840b97c2b5cea90553c9be9590a3bf3d",
+        "item_count": 20
+      },
+      {
+        "source": "bea",
+        "ok": true,
+        "observed_at": "2026-11-30T13:37:25.178928+00:00",
+        "raw_sha256": "db865f362a88434f8cbdafd6b946645637542cc549a2099d91cd43481c0fb2d2",
+        "item_count": 49
+      }
+    ],
+    "retained_summary_items": 40,
+    "account_scope": "NO_BROKER_OR_PRIVATE_ACCOUNT_ACCESS",
+    "orders_submitted": 0,
+    "artifact_id": 15383277936,
+    "artifact_sha256": "136bfdf16a107feb2622a23fc7588b3dd340aa5fccf6ee85f505f1becf455dd7",
+    "artifact_expires_at": "2026-12-07T13:37:25Z"
+  },
+  "public_archive": {
+    "name": "Praxis_Paper_Operator_Windows_v3.zip",
+    "sha256": "82234f12171637ac7451860490805094a95b10bb98efb4f16661e84bfd421202",
+    "manifest_files_verified": 59,
+    "extracted_package_tests_run": 159,
+    "extracted_package_passed": 158,
+    "extracted_package_skipped": 1,
+    "operator_and_research_replays_reproduced_exactly": true
+  },
+  "browser_checks": {
+    "preview": "Operator_Preview_v3.html",
+    "research_selectors_do_not_change_execution_selection": true,
+    "four_policy_rows_visible": true,
+    "arm_then_pause_affects_demo_only": true,
+    "download_explicitly_marked_demo": true,
+    "demo_books": 216
+  },
+  "user_pc": {
+    "operator_v3_installed": false,
+    "actual_broker_orders_from_project": 0,
+    "boot_recovery_verified": false
+  },
+  "profitability_established": false
+}
