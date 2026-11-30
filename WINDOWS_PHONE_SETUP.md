@@ -23,7 +23,7 @@ Keep this service private: use **Serve**, not the public-sharing **Funnel** comm
 
 Download this small package:
 
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v3.zip
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v4.zip
 
 In File Explorer, use **Extract All**. Open the extracted folder containing
 `paper_dashboard.py`, `alpaca_paper_check.py`, the HTML/CSS/JavaScript files and
@@ -130,7 +130,9 @@ Tailscale cannot make a sleeping computer run this program.
 
 Tailscale `--bg` keeps the **proxy** configured across reboots. It does not
 restart Python, restore its in-memory credentials or run any trading code.
-Automatic startup and private persistent secrets are separate future work.
+For encrypted saved credentials and an importable Windows boot task, follow
+[WINDOWS_AUTOSTART.md](WINDOWS_AUTOSTART.md). This requires local preparation,
+task registration and a real reboot test; downloading software alone does not enable it.
 
 To stop the monitor: **Ctrl+C** in its PowerShell window. To disable this
 HTTPS proxy, in Administrator PowerShell run:

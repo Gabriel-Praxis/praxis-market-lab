@@ -60,7 +60,7 @@ with your paper credentials can establish that.
 The new [Windows + phone setup guide](WINDOWS_PHONE_SETUP.md) provides a
 continuing read-only monitor with hidden credential prompts, a local mobile
 dashboard and private Tailscale Serve instructions. It is downloadable as
-`Praxis_Paper_Dashboard_Windows_v3.zip`. Demo mode works without credentials.
+`Praxis_Paper_Dashboard_Windows_v4.zip`. Demo mode works without credentials.
 Publishing this software does not establish that it is installed, connected
 or running on a computer. The user's installation is evidenced separately
 above. It has no order API or trading worker. The user is currently running
@@ -69,8 +69,9 @@ the original v1 monitor; v3 diagnostics were run as a separate drop-in tool.
 ## Staged scope
 
 1. Completed: verify the read-only connection and private phone access.
-2. Host chosen: the user's Windows computer. Automatic startup, recovery,
-   durable logs and private persistent runtime secrets remain unimplemented.
+2. Host chosen: the user's Windows computer. [Boot-task preparation and encrypted credentials](WINDOWS_AUTOSTART.md)
+   are implemented in v4, but are not installed or reboot-verified on the PC.
+   Durable research/trading logs and a trading worker remain unimplemented.
 3. Implement order intent, duplicate prevention, reconciliation, partial-fill
    handling and recovery. Verify these before unattended paper orders.
 4. Connect the existing monthly ETF strategies and keep independent controls.

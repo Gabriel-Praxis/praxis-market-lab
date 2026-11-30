@@ -64,9 +64,11 @@ manual startup requirements and remaining execution work.
 
 For a continuing read-only monitor on Windows and private phone access, use
 [WINDOWS_PHONE_SETUP.md](WINDOWS_PHONE_SETUP.md) and
-[the small Windows package](Praxis_Paper_Dashboard_Windows_v3.zip).
+[the small Windows package](Praxis_Paper_Dashboard_Windows_v4.zip).
 It requires only Python's standard library. Trading, durable collection,
-automatic learning and automatic restart remain unimplemented.
+automatic learning remain unimplemented. [Windows boot setup](WINDOWS_AUTOSTART.md)
+provides an encrypted credential loader and an importable scheduled task;
+installation and a real reboot test are still required on the user PC.
 
 ## Weekly and intraday campaign — November 29, 2026
 
