@@ -62,7 +62,7 @@ probe, private credential setup and remaining execution work.
 
 For a continuing read-only monitor on Windows and private phone access, use
 [WINDOWS_PHONE_SETUP.md](WINDOWS_PHONE_SETUP.md) and
-[the small Windows package](Praxis_Paper_Dashboard_Windows_v1.zip).
+[the small Windows package](Praxis_Paper_Dashboard_Windows_v2.zip).
 It requires only Python's standard library. Trading, durable collection,
 automatic learning and automatic restart remain unimplemented.
 

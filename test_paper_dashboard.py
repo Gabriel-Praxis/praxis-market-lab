@@ -127,6 +127,31 @@ class HTTPBoundaryTests(unittest.TestCase):
             urlopen(req, timeout=2)
         self.assertEqual(error.exception.code, 403)
 
+    def test_link_from_another_site_can_open_static_landing_document(self):
+        req = Request(self.base + '/', headers={'Sec-Fetch-Site': 'cross-site',
+                      'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document'})
+        with urlopen(req, timeout=2) as response:
+            self.assertEqual(response.status, 200)
+            self.assertIn(b'Private Paper Monitor', response.read())
+            self.assertEqual(response.headers['X-Frame-Options'], 'DENY')
+
+    def test_navigation_headers_cannot_open_account_api_or_assets_cross_site(self):
+        for route in ['/api/status', '/dashboard.js', '/dashboard.css']:
+            req = Request(self.base + route, headers={'Sec-Fetch-Site': 'cross-site',
+                          'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Dest': 'document'})
+            with self.assertRaises(HTTPError) as error:
+                urlopen(req, timeout=2)
+            self.assertEqual(error.exception.code, 403)
+
+    def test_cross_site_fetch_and_frame_requests_cannot_use_landing_exception(self):
+        for mode, dest in [('cors', 'empty'), ('no-cors', 'script'),
+                           ('navigate', 'iframe'), ('navigate', 'frame')]:
+            req = Request(self.base + '/', headers={'Sec-Fetch-Site': 'cross-site',
+                          'Sec-Fetch-Mode': mode, 'Sec-Fetch-Dest': dest})
+            with self.assertRaises(HTTPError) as error:
+                urlopen(req, timeout=2)
+            self.assertEqual(error.exception.code, 403)
+
     def test_mobile_document_and_local_assets_are_available(self):
         for path, mime in [('/', 'text/html'), ('/dashboard.css', 'text/css'),
                            ('/dashboard.js', 'text/javascript')]:

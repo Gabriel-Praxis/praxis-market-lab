@@ -116,7 +116,13 @@ def make_server(monitor, port=8765):
                 self.wfile.write(body)
 
         def do_GET(self):
-            if self.headers.get('Sec-Fetch-Site') == 'cross-site':
+            # A link from another app/site is a legitimate navigation to the
+            # static landing page. Keep cross-site API, asset and frame loads
+            # blocked. The landing HTML contains no account snapshot.
+            landing_navigation = (self.path == '/' and
+                                  self.headers.get('Sec-Fetch-Mode') == 'navigate' and
+                                  self.headers.get('Sec-Fetch-Dest') == 'document')
+            if self.headers.get('Sec-Fetch-Site') == 'cross-site' and not landing_navigation:
                 self.reply(403, b'Cross-site requests are not allowed.')
             elif self.path == '/api/status':
                 self.reply(200, json.dumps(monitor.status()).encode('utf-8'),

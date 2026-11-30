@@ -23,7 +23,7 @@ Keep this service private: use **Serve**, not the public-sharing **Funnel** comm
 
 Download this small package:
 
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v1.zip
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v2.zip
 
 In File Explorer, use **Extract All**. Open the extracted folder containing
 `paper_dashboard.py`, `alpaca_paper_check.py`, the HTML/CSS/JavaScript files and
@@ -141,6 +141,20 @@ tailscale serve --https=443 off
 
 That disables the port's configuration. If you later share other apps on
 that same port, review `tailscale serve status` before disabling it.
+
+## Link-opening correction in v2
+
+The original monitor rejected all requests labeled cross-site, including a
+normal click from another app into the static landing page. Version 2 allows
+that landing-page navigation and continues to reject cross-site account API,
+asset and frame requests. Three additional HTTP regression tests cover this.
+The header meanings follow https://www.w3.org/TR/fetch-metadata/.
+
+An already running v1 monitor will not update itself when GitHub changes.
+Download and extract the v2 package, stop the old Python process with Ctrl+C,
+and start the new package's demo or prompted monitor. The private Serve proxy
+can continue pointing at the same local port. Until updating, paste the URL
+directly into Safari's address bar rather than opening it from another app.
 
 ## Checks and limits
 
