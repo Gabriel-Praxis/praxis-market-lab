@@ -1,8 +1,30 @@
 # Paper connection status — November 29, 2026
 
-The user signed in and the dashboard was verified as Paper Trading. No open
-positions or orders were shown. No API credentials have been generated or
-installed by this project, and no trading worker is running.
+The read-only Windows monitor and private phone access are connected.
+Evidence is the user's sanitized local diagnostic output and subsequent
+confirmation that the continuing monitor connected. The project has not
+submitted orders, and no trading worker or continuous learning service is
+running.
+
+## Connection milestone
+
+- November 29, 2026 (US Eastern): the user ran `paper_diagnose.py` locally.
+  Its output reported `PAPER_READS_SUCCEEDED` for the fixed paper endpoint
+  after reading account, clock, positions and open orders. This is
+  authenticated connectivity evidence, distinct from mocked software tests.
+- The user restarted the continuing monitor with hidden local credentials
+  and confirmed it connected. A supplied phone screenshot had already shown
+  the demo dashboard at the private HTTPS address over cellular.
+- The host is the user's Windows computer while awake and online. Phone
+  access uses private Tailscale Serve. Credentials remain in the Python
+  process's memory; startup and credential re-entry are manual.
+- Evidence was supplied by the user. The development environment cannot
+  independently inspect the Windows process or establish continuing uptime.
+  A previous successful check is not a guarantee that the service is online now.
+
+The initial generic connection failure did not reveal its cause. A separate
+diagnostic succeeded, and the monitor connected after re-entry. No specific
+cause for the earlier failure has been established.
 
 ## First connection check
 
@@ -40,12 +62,15 @@ continuing read-only monitor with hidden credential prompts, a local mobile
 dashboard and private Tailscale Serve instructions. It is downloadable as
 `Praxis_Paper_Dashboard_Windows_v3.zip`. Demo mode works without credentials.
 Publishing this software does not establish that it is installed, connected
-or running on the user's computer. It has no order API or trading worker.
+or running on a computer. The user's installation is evidenced separately
+above. It has no order API or trading worker. The user is currently running
+the original v1 monitor; v3 diagnostics were run as a separate drop-in tool.
 
 ## Staged scope
 
-1. Verify the read-only connection.
-2. Choose and configure a persistent worker host and private runtime secrets.
+1. Completed: verify the read-only connection and private phone access.
+2. Host chosen: the user's Windows computer. Automatic startup, recovery,
+   durable logs and private persistent runtime secrets remain unimplemented.
 3. Implement order intent, duplicate prevention, reconciliation, partial-fill
    handling and recovery. Verify these before unattended paper orders.
 4. Connect the existing monthly ETF strategies and keep independent controls.

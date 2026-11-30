@@ -56,9 +56,11 @@ extracted archive's src directory to run the follow-up there.
 
 ## Paper connection
 
-The paper dashboard is verified. The algorithm is not connected or running.
-See [PAPER_CONNECTION.md](PAPER_CONNECTION.md) for the read-only connection
-probe, private credential setup and remaining execution work.
+The user supplied a successful authenticated paper diagnostic and confirmed
+the continuing Windows monitor connected. Private phone access was also
+verified through the user's screenshot and confirmation. Automated trading
+is not running. See [PAPER_CONNECTION.md](PAPER_CONNECTION.md) for the evidence,
+manual startup requirements and remaining execution work.
 
 For a continuing read-only monitor on Windows and private phone access, use
 [WINDOWS_PHONE_SETUP.md](WINDOWS_PHONE_SETUP.md) and
