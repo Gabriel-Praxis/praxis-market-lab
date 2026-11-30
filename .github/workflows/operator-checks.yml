@@ -1,0 +1,27 @@
+name: Paper operator checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Paper adapter, phone boundary and recovery tests
+        run: python -m unittest test_operator test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -v
+      - name: Reproduce integration fixture without broker requests
+        run: python run_operator_replay.py --out operator-ci-replay
