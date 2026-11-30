@@ -5,7 +5,29 @@ A static GitHub Pages workspace for the investing algorithm research and its evi
 The site contains an interactive explorer for 1,386 historical strategy/scenario
 comparisons, an SEC event-study sample, historical learning decisions, research
 notes and downloadable reproduction packages. It does not place trades, fetch
-live quotes, or run a continuing learning service.
+live quotes, or run a continuing learning service. A separate Windows operator
+build provides a paper-only adapter and private phone controls; installation
+and authenticated execution verification are still outstanding.
+
+## Phone-controlled paper operator — November 30, 2026
+
+[Interactive preview](Operator_Preview.html), [build report](Operator_Build_Report.html),
+[Windows setup](OPERATOR_SETUP.md) and [complete package](Praxis_Paper_Operator_Windows_v1.zip).
+The preview uses invented fixtures and cannot connect to an account.
+
+The separate worker includes fixed-host paper orders, explicit IEX data,
+SQLite execution/research journals, one selected ETF trend schedule,
+intraday shadow observations, delayed shadow feedback, local DPAPI preparation
+and token-authenticated phone controls. It starts disarmed; order submission
+requires both the local `--paper-orders` flag and deliberate phone arming.
+Research weights cannot change the execution policy. Day trading remains
+shadow-only; long-horizon labels need actual future sessions.
+
+102 targeted software checks ran: 101 passed, and the native Windows DPAPI
+round-trip check was skipped on Linux. Five replay stages use mocked API
+responses and no actual broker requests. No new worker is installed on the
+user PC, no order has been submitted to Alpaca, boot recovery remains
+unverified, and no profitable edge has been established.
 
 ## Research finding
 
@@ -65,8 +87,8 @@ manual startup requirements and remaining execution work.
 For a continuing read-only monitor on Windows and private phone access, use
 [WINDOWS_PHONE_SETUP.md](WINDOWS_PHONE_SETUP.md) and
 [the small Windows package](Praxis_Paper_Dashboard_Windows_v5.zip).
-It requires only Python's standard library. Trading, durable collection,
-automatic learning remain unimplemented. [Windows boot setup](WINDOWS_AUTOSTART.md)
+It requires only Python's standard library. That monitor remains read-only;
+the separate operator build is described above. [Windows boot setup](WINDOWS_AUTOSTART.md)
 provides an encrypted credential loader and an importable scheduled task;
 installation and a real reboot test are still required on the user PC.
 
@@ -77,8 +99,9 @@ cover the durable SQLite intent journal, duplicate prevention, risk limits,
 partial-fill accounting and interruption recovery. The separate
 [offline package](Execution_Safety_Foundation_v1.zip) needs no credentials.
 27 new software checks and eight deterministic fixtures test behavior; they
-do not establish profitability. No broker order transport or continuing
-trading worker is connected. The existing account monitor is unchanged.
+do not establish profitability. The archived foundation has no network transport.
+The separate operator adds an adapter and worker in source; neither is connected
+on the user PC. The existing account monitor is unchanged.
 
 ## Weekly and intraday campaign — November 29, 2026
 

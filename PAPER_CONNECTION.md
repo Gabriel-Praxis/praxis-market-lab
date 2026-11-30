@@ -1,4 +1,4 @@
-# Paper connection status — November 29, 2026
+# Paper connection status — updated November 30, 2026
 
 The read-only Windows monitor and private phone access are connected.
 Evidence is the user's sanitized local diagnostic output and subsequent
@@ -66,19 +66,19 @@ or running on a computer. The user's installation is evidenced separately
 above. It has no order API or trading worker. The user is currently running
 the original v1 monitor; v3 diagnostics were run as a separate drop-in tool.
 
-## Staged scope
+## New operator build, separate from the connected monitor
 
-1. Completed: verify the read-only connection and private phone access.
-2. Host chosen: the user's Windows computer. [Boot-task preparation and encrypted credentials](WINDOWS_AUTOSTART.md)
-   are implemented in v4, but are not installed or reboot-verified on the PC.
-   An offline [execution journal and safety core](EXECUTION_FOUNDATION.md)
-   is implemented and tested; authenticated order submission and a continuing
-   trading worker remain unimplemented.
-3. Offline simulation now verifies intent logging, duplicate prevention,
-   reconciliation, partial fills and interruption recovery. A real paper-only
-   adapter and integration verification are still required before paper orders.
-4. Connect the existing monthly ETF strategies and keep independent controls.
-5. Add separate weekly and intraday strategies, data and evaluation logs.
+The [operator build report](Operator_Build_Report.html), [phone preview](Operator_Preview.html)
+and [setup guide](OPERATOR_SETUP.md) describe the new worker and its limits.
+It includes a fixed paper adapter, IEX reads, durable execution/research state,
+multiple observation schedules, bounded shadow feedback and token phone controls.
+It has passed offline software checks; it is not installed or authenticated on
+the user's PC. Actual order submission, native encrypted loading and a reboot
+still require local verification. No new worker is running and no orders have
+been submitted. Parent/administrator approval is still needed for boot setup.
+
+The previous monitor remains read-only. Its successful connection does not
+prove that the new worker, market data or paper execution are connected.
 
 GitHub Pages remains the public report, not a secret store or trading server.
 The paper dashboard does not simulate dividends; keep a separate total-return

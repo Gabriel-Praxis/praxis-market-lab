@@ -10,6 +10,11 @@ import windows_autostart as startup
 
 
 class WindowsStartupTests(unittest.TestCase):
+    def test_windows_sid_csv_tolerates_blank_console_lines(self):
+        result = Mock(stdout='\r\n"example\\normal-user","S-1-5-21-123"\r\n\r\n')
+        with patch.object(startup.subprocess, 'run', return_value=result):
+            self.assertEqual(startup.current_sid(), 'S-1-5-21-123')
+
     def test_protection_failure_never_writes_plaintext_or_replaces_existing_store(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'paper_credentials.dpapi'

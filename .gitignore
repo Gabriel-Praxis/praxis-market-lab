@@ -4,3 +4,5 @@ __pycache__/
 .env
 .env.*
 paper_private/
+operator_private/
+*.dpapi

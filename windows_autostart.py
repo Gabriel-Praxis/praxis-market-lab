@@ -111,7 +111,7 @@ def load_credentials(path, unprotector=None):
 def current_sid():
     result = subprocess.run(['whoami.exe', '/user', '/fo', 'csv', '/nh'],
                             capture_output=True, text=True, check=True)
-    rows = list(csv.reader(io.StringIO(result.stdout)))
+    rows = [row for row in csv.reader(io.StringIO(result.stdout)) if row and any(field.strip() for field in row)]
     if len(rows) != 1 or len(rows[0]) != 2 or not rows[0][1].startswith('S-1-'):
         raise SetupError('Unable to identify the current Windows user.')
     return rows[0][1]

@@ -1,4 +1,4 @@
-"""Offline execution-safety core. SIMULATED broker only; no network transport."""
+"""Durable execution core. Default engine accepts simulated brokers only."""
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -100,9 +100,14 @@ class Intent:
 
 
 class Engine:
-    def __init__(self, path, broker, limits=Limits(), now=None):
-        if getattr(broker, 'mode', None) != 'SIMULATED':
+    broker_mode = 'SIMULATED'
+
+    def validate_broker(self, broker):
+        if getattr(broker, 'mode', None) != self.broker_mode:
             raise CoreError('SIMULATED_BROKER_REQUIRED')
+
+    def __init__(self, path, broker, limits=Limits(), now=None):
+        self.validate_broker(broker)
         limits.validate()
         self.broker, self.limits = broker, limits
         self.now = now or (lambda: datetime.now(timezone.utc))
@@ -123,7 +128,7 @@ class Engine:
             seq INTEGER PRIMARY KEY AUTOINCREMENT, observed_at TEXT NOT NULL,
             client_id TEXT, kind TEXT NOT NULL, detail TEXT NOT NULL);
         ''')
-        frozen = canonical(dict(version=1, mode='SIMULATED', limits=asdict(limits)))
+        frozen = canonical(dict(version=1, mode=self.broker_mode, limits=asdict(limits)))
         try:
             with self.transaction():
                 row = self.db.execute("SELECT value FROM metadata WHERE key='configuration'").fetchone()
