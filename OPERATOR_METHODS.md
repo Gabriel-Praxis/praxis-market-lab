@@ -1,4 +1,4 @@
-# Operator build v1 — methods and limits
+# Operator build v2 — methods and limits
 
 ## Evidence levels
 
@@ -33,6 +33,12 @@ The gate expires after eight hours, disarms on restart or bad evidence, and is
 checked again just before the POST. A request already in flight can still be
 accepted after pause. Pause and cancel are different actions; neither closes
 filled positions. Cancels are limited to client IDs already in this ledger.
+
+Phone controls other than pause expire after 30 seconds. A generation guard
+prevents an older queued arm from reversing a later pause, even if the
+command queue is full. Account recovery and known own-order cancellation
+can continue during quote-feed outages, using fresh verified account evidence;
+new orders remain disarmed.
 
 An intent is frozen in SQLite before submission. A lost response becomes
 UNKNOWN. Lookup uses the same client ID; missing evidence never causes an
@@ -73,6 +79,12 @@ study; that earlier study remains unarmed and cannot be backfilled as live.
 
 ## Feedback and research
 
+The v2 observation protocol is `NEXT_SESSION_AFTER_OBSERVATION_V2`. It preserves
+the market date at observation rather than reinterpreting an old timestamp
+using a later daylight-saving offset. Older unlabeled observations without
+this basis are excluded; existing v1 labels/weights are retained and latched
+for review rather than mixed into the new protocol.
+
 Each symbol has two frozen experts: a 200-session trend signal and 63-session
 momentum. The worker records actual observation times and source hashes.
 It preserves future close observations in a separate SQLite table. Horizons
@@ -80,7 +92,7 @@ are 1, 5, 21, 63, 252 and 504 sessions; labels cannot exist until future data
 arrives. Missing overlap with the fetched history window or revised frozen
 closes stops feedback and arming for review.
 
-Rewards use the first completed close on/after the observation date as the
+Rewards use the first completed close strictly after the observation date as the
 base and the horizon's later close as the target. An exposed prediction pays
 an illustrative 10 basis point round-trip adjustment; cash receives zero.
 These are close-to-close approximations, not achievable-entry assertions or
@@ -91,7 +103,8 @@ years of actual collected future sessions and are not pretrained evidence.
 Only daily labels update the two-expert challenger. Its trend weight starts
 at 0.5 and changes by the clipped difference in expert rewards, at most 0.05
 per label, staying inside [0.1, 0.9]. The momentum weight is its complement.
-Weights, label counts and labels persist. Higher-horizon overlapping labels
+Weights, label counts and labels persist. Every daily update also stores the
+previous and next weight, base/target closes and dates, and protocol. Higher-horizon overlapping labels
 do not update weights again. This is bounded reward feedback, not a validated
 reinforcement-learning trading policy. It never promotes itself into execution.
 
@@ -121,9 +134,9 @@ The prepared task starts shadow mode, and boot recovery still needs a real test.
 ## Reproduce
 
 Run the commands in OPERATOR_SETUP.md. `run_operator_replay.py --out NEW_FOLDER`
-creates five integration stages, SQLite journals and source hashes from fixture
+creates six integration stages, SQLite journals and source hashes from fixture
 responses. It submits exactly one mock order, observes a lost response, a
-partial fill, cancellation, a disarmed restart and an authentication failure.
+quote-feed outage, partial fill, cancellation, a disarmed restart and an authentication failure.
 No actual broker requests are made. A Linux skip for real DPAPI is reported,
 not counted as a pass. Native Windows, real API and reboot checks remain separate.
 

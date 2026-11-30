@@ -404,6 +404,17 @@ class HTTPTests(unittest.TestCase):
             self.assertNotIn(self.token.encode(),response.read())
             self.assertIn("frame-ancestors 'none'",response.headers['Content-Security-Policy'])
 
+    def test_redacted_download_requires_pairing_and_rejects_cross_site_reads(self):
+        with self.request('/api/evidence',headers={'Authorization':'wrong'}) as response:
+            self.assertEqual(response.status,401)
+        with self.request('/api/evidence',headers={'Sec-Fetch-Site':'cross-site'}) as response:
+            self.assertEqual(response.status,401)
+        with self.request('/api/evidence') as response:
+            self.assertEqual(response.status,200)
+            value=json.load(response)
+            self.assertEqual(value['report'],'PRAXIS_PAPER_OPERATOR_REDACTED_EVIDENCE')
+            self.assertNotIn(self.token,json.dumps(value))
+
     def test_valid_phone_command_is_queued_not_reported_executed(self):
         with self.request('/api/control','POST','{"action":"pause"}',
                           {'Origin':'https://example.tail123.ts.net','Content-Type':'application/json'}) as response:

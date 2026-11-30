@@ -1,6 +1,7 @@
 # Paper connection status — updated November 30, 2026
 
-The read-only Windows monitor and private phone access are connected.
+The user verified the read-only Windows monitor and private phone access
+on November 29. Current uptime is not independently observed.
 Evidence is the user's sanitized local diagnostic output and subsequent
 confirmation that the continuing monitor connected. The project has not
 submitted orders, and no trading worker or continuous learning service is

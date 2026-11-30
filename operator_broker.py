@@ -169,7 +169,8 @@ class PaperBroker:
             result[symbol] = {'price': str(ask), 'bid': str(bid), 'ask': str(ask), 'at': stamp(quote['t'])}
         return result
 
-    def snapshot(self):
+    def account_snapshot(self):
+        """Trading-account evidence does not depend on market-data access."""
         self.read_clock()
         observed_at = stamp(self.now())
         account = self.request('paper', 'GET', '/account')
@@ -180,13 +181,17 @@ class PaperBroker:
         held = {row['symbol']: str(number(row['qty'])) for row in positions}
         if len(held) != len(positions):
             raise AdapterError('DUPLICATE_POSITION')
-        quotes = self.quotes()
         return dict(observed_at=observed_at, is_open=self.clock['is_open'],
                     session_close=self.clock['next_close'], active=account['status'] == 'ACTIVE',
                     blocked=not (account['trading_blocked'] is False and account['account_blocked'] is False),
-                    cash=str(number(account['cash'])), positions=held, quotes=quotes,
+                    cash=str(number(account['cash'])), positions=held, quotes={},
                     open_order_ids=[str(row['id']) for row in orders],
                     account_ref=hashlib.sha256(str(account['id']).encode()).hexdigest())
+
+    def snapshot(self):
+        result = self.account_snapshot()
+        result['quotes'] = self.quotes()
+        return result
 
     def asset(self, symbol):
         value = self.request('paper', 'GET', '/assets/' + symbol_ok(symbol))

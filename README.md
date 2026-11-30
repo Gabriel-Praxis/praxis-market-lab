@@ -12,8 +12,11 @@ and authenticated execution verification are still outstanding.
 ## Phone-controlled paper operator — November 30, 2026
 
 [Interactive preview](Operator_Preview.html), [build report](Operator_Build_Report.html),
-[Windows setup](OPERATOR_SETUP.md) and [complete package](Praxis_Paper_Operator_Windows_v1.zip).
-The preview uses invented fixtures and cannot connect to an account.
+[Windows setup](OPERATOR_SETUP.md) and [complete package](Praxis_Paper_Operator_Windows_v2.zip).
+The preview uses invented fixtures and cannot connect to an account. V2 adds
+expiring commands, pause precedence, order recovery during quote outages,
+strictly future-session feedback and a redacted evidence download.
+[Changes and upgrade boundaries](OPERATOR_V2_CHANGES.md) retain the v1 gaps and fixes.
 
 The separate worker includes fixed-host paper orders, explicit IEX data,
 SQLite execution/research journals, one selected ETF trend schedule,
@@ -23,8 +26,8 @@ requires both the local `--paper-orders` flag and deliberate phone arming.
 Research weights cannot change the execution policy. Day trading remains
 shadow-only; long-horizon labels need actual future sessions.
 
-102 targeted software checks ran: 101 passed, and the native Windows DPAPI
-round-trip check was skipped on Linux. Five replay stages use mocked API
+121 targeted software checks ran: 120 passed, and the native Windows DPAPI
+round-trip check was skipped on Linux. Six replay stages use mocked API
 responses and no actual broker requests. No new worker is installed on the
 user PC, no order has been submitted to Alpaca, boot recovery remains
 unverified, and no profitable edge has been established.

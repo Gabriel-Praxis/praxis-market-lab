@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-30T11:54:34.855951+00:00",
+  "generated_at": "2026-11-30T12:47:53.640464+00:00",
   "platform": "Linux",
   "python": "3.12.14",
-  "tests_run": 102,
-  "passed": 101,
+  "tests_run": 121,
+  "passed": 120,
   "skipped": [
     {
       "test": "test_native_windows_dpapi_round_trip (test_windows_autostart.WindowsStartupTests.test_native_windows_dpapi_round_trip)",
@@ -14,6 +14,7 @@
   "errors": 0,
   "modules": [
     "test_operator",
+    "test_operator_hardening",
     "test_execution_core",
     "test_windows_autostart",
     "test_paper_dashboard",

@@ -1,5 +1,6 @@
 """Single-writer paper worker, durable schedules and observation-only learning."""
 from datetime import timedelta
+from bisect import bisect_right
 from decimal import Decimal
 import hashlib
 import json
@@ -15,6 +16,8 @@ from operator_broker import PaperEngine, PaperIntent, SYMBOLS, cents
 
 PROFILES = {'daily': 1, 'weekly': 5, 'monthly': 21, 'quarterly': 63,
             'yearly': 252, 'longterm': 504}
+LABEL_PROTOCOL = 'NEXT_SESSION_AFTER_OBSERVATION_V2'
+COMMAND_MAX_AGE = 30
 
 SAFE_ERRORS = {'NETWORK_ERROR', 'INVALID_JSON', 'RESPONSE_TOO_LARGE',
                'WINDOWS_CLOCK_SKEW_OVER_30_SECONDS', 'MARKET_CLOCK_OFFSET_REQUIRED',
@@ -23,6 +26,12 @@ SAFE_ERRORS = {'NETWORK_ERROR', 'INVALID_JSON', 'RESPONSE_TOO_LARGE',
                'MISSING_COMPLETED_DAILY_SESSIONS', 'INVALID_BARS', 'INVALID_OHLCV',
                'HISTORY_PAGE_LIMIT', 'UNORDERED_OR_DUPLICATE_BARS',
                'ACCOUNT_CHANGED_REQUIRES_NEW_PRIVATE_DIRECTORY'}
+SAFE_COMMAND_ERRORS = {'COMMAND_EXPIRED', 'COMMAND_SUPERSEDED_BY_PAUSE',
+                       'PROFILE_CHANGE_REQUIRES_FLAT_ACCOUNT',
+                       'ARM_REQUIRES_FRESH_CLEAN_EVIDENCE',
+                       'RESTART_LOCALLY_WITH_PAPER_ORDERS_FLAG',
+                       'CANCEL_REQUIRES_VERIFIED_ACCOUNT',
+                       'PAPER_CANCELLATION_DISABLED'}
 
 
 def safe_error(error):
@@ -66,13 +75,21 @@ class Controls:
         self.capability = bool(paper_capability)
         self.armed = False
         self.arm_until = 0
+        self.generation = 0
 
     def disarm(self):
         with self.lock:
             self.armed, self.arm_until = False, 0
+            self.generation += 1
 
-    def arm(self):
+    def version(self):
         with self.lock:
+            return self.generation
+
+    def arm(self, expected_generation=None):
+        with self.lock:
+            if expected_generation is not None and expected_generation != self.generation:
+                raise CoreError('COMMAND_SUPERSEDED_BY_PAUSE')
             if not self.capability:
                 raise CoreError('RESTART_LOCALLY_WITH_PAPER_ORDERS_FLAG')
             self.armed, self.arm_until = True, time.monotonic() + 8 * 3600
@@ -94,6 +111,8 @@ class Worker:
         self.snapshot = None
         self.last_success = None
         self.last_publish = 0
+        self.account_connected = False
+        self.market_connected = False
 
     def open(self):
         self.root.mkdir(parents=True, exist_ok=True)
@@ -115,14 +134,24 @@ class Worker:
           CREATE TABLE IF NOT EXISTS model (symbol TEXT PRIMARY KEY, trend_weight REAL,
             labels INTEGER NOT NULL DEFAULT 0);
           CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, at TEXT, code TEXT);
+          CREATE TABLE IF NOT EXISTS model_updates (
+            decision_id INTEGER PRIMARY KEY, symbol TEXT, observed_at TEXT,
+            old_weight REAL, new_weight REAL, protocol TEXT);
         ''')
         columns = {r[1] for r in self.db.execute('PRAGMA table_info(decisions)')}
-        for name in ('execution_payload', 'execution_client_id'):
+        for name in ('execution_payload', 'execution_client_id', 'observed_market_date', 'label_protocol'):
             if name not in columns:
                 self.db.execute('ALTER TABLE decisions ADD COLUMN ' + name + ' TEXT')
+        columns = {r[1] for r in self.db.execute('PRAGMA table_info(feedback)')}
+        for name in ('base_day', 'base_close', 'target_close', 'protocol'):
+            if name not in columns:
+                self.db.execute('ALTER TABLE feedback ADD COLUMN ' + name + ' TEXT')
         self.db.execute("INSERT OR IGNORE INTO settings VALUES ('profile','weekly')")
         self.db.execute("INSERT OR IGNORE INTO settings VALUES ('symbol','SPY')")
         self.db.execute("INSERT OR IGNORE INTO settings VALUES ('data_revision','0')")
+        if self.db.execute('SELECT 1 FROM feedback WHERE protocol IS NULL LIMIT 1').fetchone():
+            # Preserve v1 outcomes and weights, but do not mix protocols silently.
+            self.db.execute("UPDATE settings SET value='1' WHERE key='data_revision'")
         self.controls.disarm()
 
     def close(self):
@@ -156,7 +185,10 @@ class Worker:
         if action in ('pause', 'select', 'cancel'):
             self.controls.disarm()
         try:
-            self.commands.put_nowait(dict(command))
+            value = dict(command)
+            value['_issued_at'] = time.monotonic()
+            value['_generation'] = self.controls.version()
+            self.commands.put_nowait(value)
         except queue.Full:
             raise CoreError('COMMAND_QUEUE_FULL') from None
 
@@ -167,8 +199,23 @@ class Worker:
                       local_paper_capability=self.controls.capability)
         if self.last_publish and time.monotonic() - self.last_publish > max(150, self.interval * 2.5):
             self.controls.disarm()
-            result.update(connected=False, orders_enabled=False, code='WORKER_EVIDENCE_STALE')
+            result.update(connected=False, orders_enabled=False, account_connected=False,
+                          market_data_connected=False, code='WORKER_EVIDENCE_STALE')
+            if 'readiness' in result:
+                result['readiness'].update(account=False, market_data=False)
         return result
+
+    def evidence(self):
+        status = self.public_status()
+        fields = ('version','mode','connected','code','account_connected','market_data_connected',
+                  'profile','symbol','feed','checked_at','last_success','market_open',
+                  'position_count','open_order_count','orders_enabled','local_paper_capability',
+                  'paused','data_revision','readiness','label_protocol','legacy_unlabeled_decisions',
+                  'models','feedback','model_updates','decisions','orders','last_command','learning')
+        return dict(report='PRAXIS_PAPER_OPERATOR_REDACTED_EVIDENCE',
+                    source='Current cached worker observations, not a profit attestation',
+                    omitted=['API keys','control token','account identifiers','balances','Windows paths'],
+                    evidence={key:status[key] for key in fields if key in status})
 
     def owned_positions(self):
         held = {}
@@ -185,7 +232,7 @@ class Worker:
     def active_rows(self):
         return [r for r in self.engine.summary()['intents'] if r['state'] in ACTIVE]
 
-    def handle_commands(self):
+    def handle_commands(self, allow_arm=True):
         while True:
             try:
                 command = self.commands.get_nowait()
@@ -193,6 +240,8 @@ class Worker:
                 break
             action = command['action']
             try:
+                if action != 'pause' and time.monotonic() - command['_issued_at'] > COMMAND_MAX_AGE:
+                    raise CoreError('COMMAND_EXPIRED')
                 if action == 'pause':
                     self.controls.disarm()
                 elif action == 'select':
@@ -207,14 +256,17 @@ class Worker:
                         self.db.execute('ROLLBACK')
                         raise
                 elif action == 'arm':
-                    if (self.snapshot is None or not self.snapshot['active'] or self.snapshot['blocked']
+                    if (not allow_arm or self.snapshot is None or not self.snapshot['active'] or self.snapshot['blocked']
                             or not self.engine.fresh(self.snapshot['observed_at'])
                             or not self.account_owned(self.snapshot) or self.active_rows()
                             or self.snapshot['open_order_ids'] or self.engine.summary()['paused']
                             or self.setting('data_revision') != '0'):
                         raise CoreError('ARM_REQUIRES_FRESH_CLEAN_EVIDENCE')
-                    self.controls.arm()
+                    self.controls.arm(command['_generation'])
                 elif action == 'cancel':
+                    if (not self.account_connected or self.snapshot is None
+                            or not self.engine.fresh(self.snapshot['observed_at'])):
+                        raise CoreError('CANCEL_REQUIRES_VERIFIED_ACCOUNT')
                     for row in self.active_rows():
                         self.engine.event(row['client_id'], 'CANCEL_REQUESTED', {})
                         # Own ledger only. Missing/uncertain order stays unresolved.
@@ -223,11 +275,12 @@ class Worker:
                 self.audit('COMMAND_' + action.upper())
                 with self.status_lock:
                     self.cached['last_command'] = action + ': accepted'
-            except Exception:
+            except Exception as error:
                 self.controls.disarm()
-                self.audit('COMMAND_REFUSED_' + action.upper())
+                code = str(error) if isinstance(error, CoreError) and str(error) in SAFE_COMMAND_ERRORS else 'COMMAND_REFUSED'
+                self.audit(code + '_' + action.upper())
                 with self.status_lock:
-                    self.cached['last_command'] = action + ': refused; check freshness, account ownership and pause state'
+                    self.cached['last_command'] = action + ': ' + code
 
     def collect_research(self, symbol, rows):
         signal = trend_signal(rows)
@@ -249,8 +302,9 @@ class Worker:
                 self.db.execute('INSERT OR IGNORE INTO bars VALUES (?,?,?)', (symbol, day, close))
             day = self.broker.local_now().date()
             for profile in PROFILES:
-                self.db.execute('INSERT OR IGNORE INTO decisions(symbol,profile,period,observed_at,signal) VALUES (?,?,?,?,?)',
-                                (symbol, profile, period_key(profile, day), stamp(self.broker.now()), canonical(signal)))
+                self.db.execute('INSERT OR IGNORE INTO decisions(symbol,profile,period,observed_at,signal,observed_market_date,label_protocol) VALUES (?,?,?,?,?,?,?)',
+                                (symbol, profile, period_key(profile, day), stamp(self.broker.now()), canonical(signal),
+                                 day.isoformat(), LABEL_PROTOCOL))
             self.db.execute('INSERT OR IGNORE INTO model VALUES (?,0.5,0)', (symbol,))
             if self.setting('data_revision') == '0':
                 self.feedback(symbol)
@@ -269,31 +323,38 @@ class Worker:
         horizons being counted repeatedly in one weight).
         """
         closes = list(self.db.execute('SELECT day,close FROM bars WHERE symbol=? ORDER BY day', (symbol,)))
-        index = {row['day']: i for i, row in enumerate(closes)}
+        dates = [row['day'] for row in closes]
         pending = self.db.execute('SELECT d.* FROM decisions d LEFT JOIN feedback f ON f.decision_id=d.id '
-                                  "WHERE d.symbol=? AND d.profile!='intraday' AND f.decision_id IS NULL ORDER BY d.id", (symbol,)).fetchall()
+                                  "WHERE d.symbol=? AND d.profile!='intraday' AND d.label_protocol=? "
+                                  'AND f.decision_id IS NULL ORDER BY d.id', (symbol,LABEL_PROTOCOL)).fetchall()
         for row in pending:
             signal = json.loads(row['signal'])
-            start = index.get(signal['source_date'])
-            # First future close must also be later than the observation's local
-            # date. An intraday observation is not credited with that day's move.
-            observed_day = timestamp(row['observed_at']).astimezone(self.broker.local_now().tzinfo).date().isoformat()
-            horizon = PROFILES[row['profile']]
-            if start is None or start + horizon + 1 >= len(closes):
+            # Preserve the market date captured at observation. Never reinterpret
+            # it using a later daylight-saving offset. The base is strictly a
+            # subsequent session, even if the observation happened after close.
+            observed_day = row['observed_market_date']
+            if not observed_day:
                 continue
-            base, target = closes[start + 1], closes[start + horizon + 1]
-            if base['day'] < observed_day or target['day'] <= observed_day:
+            start = bisect_right(dates, observed_day)
+            horizon = PROFILES[row['profile']]
+            if start + horizon >= len(closes):
+                continue
+            base, target = closes[start], closes[start + horizon]
+            if target['day'] >= self.broker.local_now().date().isoformat():
                 continue
             ret = float(number(target['close']) / number(base['close']) - 1)
             rewards = [(ret - .001) * signal[key] for key in ('trend', 'momentum')]
-            self.db.execute('INSERT INTO feedback VALUES (?,?,?,?,?)',
-                            (row['id'], target['day'], *rewards, stamp(self.broker.now())))
+            self.db.execute('INSERT INTO feedback(decision_id,target_day,trend_reward,momentum_reward,observed_at,base_day,base_close,target_close,protocol) VALUES (?,?,?,?,?,?,?,?,?)',
+                            (row['id'], target['day'], *rewards, stamp(self.broker.now()),
+                             base['day'], base['close'], target['close'], LABEL_PROTOCOL))
             if row['profile'] == 'daily':
-                weight = self.db.execute('SELECT trend_weight FROM model WHERE symbol=?', (symbol,)).fetchone()[0]
+                old_weight = self.db.execute('SELECT trend_weight FROM model WHERE symbol=?', (symbol,)).fetchone()[0]
                 # Bounded additive reward feedback; no fitted hyperparameter search.
                 change = max(-.05, min(.05, rewards[0] - rewards[1]))
-                weight = max(.1, min(.9, weight + change))
+                weight = max(.1, min(.9, old_weight + change))
                 self.db.execute('UPDATE model SET trend_weight=?,labels=labels+1 WHERE symbol=?', (weight, symbol))
+                self.db.execute('INSERT INTO model_updates VALUES (?,?,?,?,?,?)',
+                                (row['id'],symbol,stamp(self.broker.now()),old_weight,weight,LABEL_PROTOCOL))
 
     def intraday_shadow(self, symbol):
         local = self.broker.local_now()
@@ -316,8 +377,8 @@ class Worker:
         result = dict(code='OBSERVED', breakout=signal, opening_high=str(high),
                       source_at=stamp(completed[-1]['t']), execution='SHADOW_ONLY')
         key = date + '-' + local.strftime('%H') + f'{local.minute//5*5:02}'
-        self.db.execute('INSERT OR IGNORE INTO decisions(symbol,profile,period,observed_at,signal) VALUES (?,?,?,?,?)',
-                        (symbol, 'intraday', key, stamp(self.broker.now()), canonical(result)))
+        self.db.execute('INSERT OR IGNORE INTO decisions(symbol,profile,period,observed_at,signal,observed_market_date,label_protocol) VALUES (?,?,?,?,?,?,?)',
+                        (symbol, 'intraday', key, stamp(self.broker.now()), canonical(result), date, 'INTRADAY_OBSERVATION_ONLY'))
         return result
 
     def execute(self):
@@ -370,25 +431,41 @@ class Worker:
         # Journal exists before any POST. Recovery never replays a new payload.
         result = self.engine.process(intent)
         self.db.execute('UPDATE decisions SET execution=? WHERE id=?', (result['state'], row['id']))
+        if result['state'] in ('UNKNOWN', 'DISPATCHING') or self.engine.summary()['paused']:
+            self.controls.disarm()
+
+    def verify_account(self, snapshot):
+        account_ref = self.setting('account_ref')
+        if account_ref is None:
+            self.db.execute("INSERT INTO settings VALUES ('account_ref',?)", (snapshot['account_ref'],))
+        elif account_ref != snapshot['account_ref']:
+            self.snapshot = None
+            self.account_connected = False
+            raise CoreError('ACCOUNT_CHANGED_REQUIRES_NEW_PRIVATE_DIRECTORY')
+        self.snapshot = snapshot
+        self.account_connected = True
+
+    def sync_decisions(self):
+        # Also catches a crash after a terminal fill commit but before the
+        # research decision's execution-state update.
+        for row in self.engine.summary()['intents']:
+            if row['state'] != 'NEW':
+                self.db.execute('UPDATE decisions SET execution=? WHERE execution_client_id=?',
+                                (row['state'], row['client_id']))
 
     def tick(self):
+        self.snapshot = None
+        self.account_connected = self.market_connected = False
         try:
-            self.snapshot = self.broker.snapshot()
-            account_ref = self.setting('account_ref')
-            if account_ref is None:
-                self.db.execute("INSERT INTO settings VALUES ('account_ref',?)", (self.snapshot['account_ref'],))
-            elif account_ref != self.snapshot['account_ref']:
-                self.snapshot = None
-                raise CoreError('ACCOUNT_CHANGED_REQUIRES_NEW_PRIVATE_DIRECTORY')
+            self.verify_account(self.broker.account_snapshot())
             active = self.active_rows()
             for row in active:
-                observed = self.engine.reconcile(row['client_id'])
-                self.db.execute('UPDATE decisions SET execution=? WHERE execution_client_id=?',
-                                (observed['state'], row['client_id']))
+                self.engine.reconcile(row['client_id'])
+            self.sync_decisions()
             # Reconciliation may have changed cumulative fills. Refresh before
             # checking ownership or sizing the next action.
             if active:
-                self.snapshot = self.broker.snapshot()
+                self.verify_account(self.broker.account_snapshot())
             if any(number(q) != number(q).to_integral_value() for q in self.snapshot['positions'].values()):
                 self.engine.pause(True)
                 self.audit('FRACTIONAL_RESIDUAL_REQUIRES_MANUAL_REVIEW')
@@ -396,22 +473,26 @@ class Worker:
                 self.controls.disarm()
             if self.engine.summary()['paused']:
                 self.controls.disarm()
+            self.snapshot['quotes'] = self.broker.quotes()
             self.handle_commands()
             signals, day = {}, {}
             for symbol in SYMBOLS:
                 signals[symbol] = self.collect_research(symbol, self.broker.daily_history(symbol))
                 if self.snapshot['is_open']:
                     day[symbol] = self.intraday_shadow(symbol)
+            self.market_connected = True
             if self.setting('data_revision') != '0':
                 self.controls.disarm()
             self.execute()
+            self.sync_decisions()
             self.last_success = stamp(self.broker.now())
             self.publish('CHECK_SUCCEEDED', signals, day)
         except Exception as error:
             self.controls.disarm()
             # Process pause/cancel independently of a failed quote/history read.
             # Arming in a failed cycle cannot submit and is disarmed below.
-            self.handle_commands()
+            self.handle_commands(allow_arm=False)
+            self.sync_decisions()
             self.controls.disarm()
             self.publish(safe_error(error), {}, {})
 
@@ -421,6 +502,8 @@ class Worker:
         except Exception:
             now = None
         data = dict(mode='PAPER', connected=code == 'CHECK_SUCCEEDED', code=code,
+                    version=2, account_connected=self.account_connected,
+                    market_data_connected=self.market_connected,
                     profile=self.setting('profile'), symbol=self.setting('symbol'), feed='iex',
                     last_success=self.last_success, checked_at=now,
                     market_open=self.snapshot['is_open'] if self.snapshot else None,
@@ -432,7 +515,22 @@ class Worker:
                     decisions=[dict(r) for r in self.db.execute(
                         'SELECT symbol,profile,period,observed_at,execution FROM decisions ORDER BY id DESC LIMIT 30')],
                     orders=[{k: r[k] for k in ('state', 'reason', 'filled_qty')} for r in self.engine.summary()['intents'][-10:]],
+                    feedback=[dict(r) for r in self.db.execute(
+                        'SELECT d.symbol,d.profile,f.base_day,f.target_day,f.trend_reward,f.momentum_reward,f.protocol '
+                        'FROM feedback f JOIN decisions d ON d.id=f.decision_id ORDER BY f.rowid DESC LIMIT 12')],
+                    model_updates=[dict(r) for r in self.db.execute(
+                        'SELECT symbol,observed_at,old_weight,new_weight,protocol FROM model_updates ORDER BY rowid DESC LIMIT 12')],
+                    label_protocol=LABEL_PROTOCOL,
+                    legacy_unlabeled_decisions=self.db.execute(
+                        "SELECT COUNT(*) FROM decisions WHERE label_protocol IS NULL AND profile!='intraday'").fetchone()[0],
                     learning='Shadow feedback only; no automatic policy promotion')
+        active = self.active_rows()
+        data['readiness'] = dict(account=self.account_connected, market_data=self.market_connected,
+                                 account_unrestricted=self.snapshot is not None and self.snapshot['active'] and not self.snapshot['blocked'],
+                                 ownership=self.account_connected and self.account_owned(self.snapshot),
+                                 no_pending_orders=not active and self.snapshot is not None and not self.snapshot['open_order_ids'],
+                                 ledger_review_clear=not data['paused'], research_basis_clear=not data['data_revision'],
+                                 local_capability=self.controls.capability)
         with self.status_lock:
             data['last_command'] = self.cached.get('last_command')
             self.cached = data
@@ -450,7 +548,8 @@ class Worker:
                         break
         except Exception:
             with self.status_lock:
-                self.cached.update(connected=False, orders_enabled=False, code='WORKER_STOPPED_LOCAL_REVIEW_REQUIRED')
+                self.cached.update(connected=False, orders_enabled=False, account_connected=False,
+                                   market_data_connected=False, code='WORKER_STOPPED_LOCAL_REVIEW_REQUIRED')
         finally:
             self.controls.disarm()
             self.close()

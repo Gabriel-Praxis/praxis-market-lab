@@ -14,7 +14,7 @@ You cannot remotely power on a shut-down PC through this dashboard.
 
 ## 1. Install as your normal Windows user
 
-Download [Praxis_Paper_Operator_Windows_v1.zip](Praxis_Paper_Operator_Windows_v1.zip)
+Download [Praxis_Paper_Operator_Windows_v2.zip](Praxis_Paper_Operator_Windows_v2.zip)
 and extract the complete folder. Use your normal account, not a different
 administrator account. Keep the previous monitor folder intact as a rollback.
 The package uses only Python's standard library; do not install Python packages.
@@ -22,7 +22,7 @@ The package uses only Python's standard library; do not install Python packages.
 Open PowerShell **in the extracted `Praxis_Paper_Operator` folder**. First run:
 
 ```powershell
-py -3 -m unittest test_operator test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
+py -3 -m unittest test_operator test_operator_hardening test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
 ```
 
 Then prepare the local protected configuration:
@@ -72,6 +72,29 @@ Wait for fresh account/data evidence. The page should say paper checks
 succeeded, feed IEX, new orders disabled, and show observations across the
 research schedules. On the first run there are **zero matured future labels**.
 Do not interpret research rewards or preview counts as account profit.
+
+## Diagnose and share evidence without keys
+
+In the configured operator folder, this one-shot command performs only reads:
+
+```powershell
+py -3 .\operator_server.py --diagnose
+```
+
+It reports paper-account access separately from IEX quotes and completed
+history for SPY, QQQ and IWM. It does not start a worker or submit orders.
+On the paired private page, **Download redacted status** exports the latest
+worker checks, observation/label dates and order states. Keys, phone tokens,
+account identifiers, balances and Windows paths are omitted.
+
+V2 controls other than pause expire after 30 seconds in the queue. Pause
+invalidates previous arm requests immediately, including when the queue is
+full. An expired/refused command does not establish a broker action. Check
+fresh worker evidence before retrying; never blindly resend an order.
+
+For an operator-v1 upgrade, read [OPERATOR_V2_CHANGES.md](OPERATOR_V2_CHANGES.md)
+first. Preserve the complete private directory and every unresolved order.
+Older learning records are retained, and ambiguous time bases are excluded.
 
 ## 3. Enable only a bounded paper engineering experiment
 

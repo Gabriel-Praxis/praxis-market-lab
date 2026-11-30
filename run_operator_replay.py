@@ -26,14 +26,23 @@ def replay(out):
         worker.tick()
         observations.append(dict(stage='response_lost', posts=fixture.post_count(), status=worker.public_status()))
         assert worker.engine.summary()['intents'][0]['state'] == 'UNKNOWN'
+        normal_request = fixture.broker.request
+        def quote_outage(service,method,path,params=None,body=None):
+            if service == 'data':
+                raise AdapterError('HTTP_403')
+            return normal_request(service,method,path,params,body)
+        fixture.broker.request = quote_outage
         worker.tick()
         assert worker.engine.summary()['intents'][0]['state'] == 'OPEN'
+        assert worker.public_status()['account_connected'] and not worker.public_status()['market_data_connected']
+        observations.append(dict(stage='lookup_during_quote_outage', posts=fixture.post_count(), status=worker.public_status()))
         order = next(iter(fixture.orders.values()))
         order.update(status='partially_filled', filled_qty='0.5', filled_avg_price=order['limit_price'])
         worker.enqueue(dict(action='cancel'))
         worker.tick()
         assert worker.engine.summary()['intents'][0]['state'] == 'CANCELED'
         observations.append(dict(stage='partial_then_cancel', posts=fixture.post_count(), status=worker.public_status()))
+        fixture.broker.request = normal_request
         worker.close()
         worker = Worker(out / 'private-fixture', fixture.broker, fixture.controls)
         worker.open()
@@ -54,7 +63,7 @@ def replay(out):
         worker.close()
     sources = ('execution_core.py', 'operator_broker.py', 'operator_worker.py',
                'operator_server.py', 'operator.js', 'operator.html', 'operator.css',
-               'test_operator.py', 'run_operator_replay.py')
+               'test_operator.py', 'test_operator_hardening.py', 'run_operator_replay.py')
     root = Path(__file__).resolve().parent
     summary = dict(generated_at=datetime.now(timezone.utc).isoformat(), mode='OFFLINE MOCK FIXTURE',
                    actual_broker_requests=0, fixture_posts=fixture.post_count(), stages=len(observations),

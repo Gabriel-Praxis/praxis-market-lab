@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 
 from execution_core import CoreError, canonical
 from operator_broker import AdapterError, PaperBroker, PAPER
-from operator_worker import Controls, Worker
+from operator_worker import Controls, Worker, safe_error
 from paper_dashboard import hidden_credentials
 from windows_autostart import current_sid, dpapi, task_xml, NS
 
@@ -95,6 +95,35 @@ def prepare_boot(root, sid):
     return target
 
 
+def diagnose(broker):
+    """One-shot GET-only connection evidence; never starts a worker or ledger."""
+    result = dict(mode='PAPER_READ_ONLY_DIAGNOSTIC', endpoint=PAPER, feed='iex',
+                  checks=[], orders_submitted=0)
+    try:
+        account = broker.account_snapshot()
+        result.update(checked_at=account['observed_at'],position_count=len(account['positions']),
+                      open_order_count=len(account['open_order_ids']))
+        result['checks'].append(dict(name='paper_account_reads',ok=True,code='READS_SUCCEEDED'))
+    except Exception as error:
+        result['checks'].append(dict(name='paper_account_reads',ok=False,code=safe_error(error)))
+        result['ok'] = False
+        return result
+    try:
+        broker.quotes()
+        result['checks'].append(dict(name='iex_quote_reads',ok=True,code='READS_SUCCEEDED'))
+    except Exception as error:
+        result['checks'].append(dict(name='iex_quote_reads',ok=False,code=safe_error(error)))
+    for symbol in ('SPY','QQQ','IWM'):
+        try:
+            rows = broker.daily_history(symbol)
+            result['checks'].append(dict(name=symbol+'_completed_history',ok=True,
+                                         completed_sessions=len(rows),last_session=rows[-1]['t'][:10]))
+        except Exception as error:
+            result['checks'].append(dict(name=symbol+'_completed_history',ok=False,code=safe_error(error)))
+    result['ok'] = all(row['ok'] for row in result['checks'])
+    return result
+
+
 class OperatorHTTP(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = False
@@ -150,11 +179,11 @@ def make_server(worker, token, tailscale_host='', port=8765):
                     return self.send(403, {'code': 'CROSS_SITE_REFUSED'})
                 name, mime = ASSETS[self.path]
                 return self.send(200, (ROOT / name).read_bytes(), mime)
-            if self.path != '/api/status':
+            if self.path not in ('/api/status', '/api/evidence'):
                 return self.send(404, {'code': 'NOT_FOUND'})
             if not self.authenticated() or self.headers.get('Sec-Fetch-Site') == 'cross-site':
                 return self.send(401, {'code': 'PAIR_PHONE_LOCALLY'})
-            return self.send(200, worker.public_status())
+            return self.send(200, worker.evidence() if self.path == '/api/evidence' else worker.public_status())
 
         def do_POST(self):
             if self.path != '/api/control':
@@ -195,6 +224,7 @@ def main(argv=None):
     action.add_argument('--configure', action='store_true')
     action.add_argument('--pair', action='store_true')
     action.add_argument('--run', action='store_true')
+    action.add_argument('--diagnose', action='store_true')
     parser.add_argument('--paper-orders', action='store_true')
     parser.add_argument('--private-dir', type=Path, default=PRIVATE)
     args = parser.parse_args(argv)
@@ -211,6 +241,11 @@ def main(argv=None):
             print('Parent/administrator can import this task under YOUR Windows account: ' + str(path))
             return 0
         config = load_config(args.private_dir)
+        if args.diagnose:
+            result = diagnose(PaperBroker(config['key'],config['secret']))
+            print(json.dumps(result,indent=2))
+            print('Read-only diagnostic. Keys, tokens, account IDs and balances are omitted.')
+            return 0 if result['ok'] else 1
         if args.pair:
             print('PRIVATE phone control token. Enter only into your private dashboard Pair phone field:')
             print(config['control_token'])
