@@ -28,7 +28,8 @@ async function refresh() {
       detail = 'The zero counts are a test fixture. No paper API requests are being made.';
     } else if (state.error) {
       title = 'Paper connection check failed'; signal = 'bad';
-      detail = 'The last attempt failed. Displayed figures, if present, are retained from the last successful check.';
+      detail = state.diagnostic ? state.diagnostic.code + ': ' + state.diagnostic.message :
+        'The last attempt failed. Displayed figures, if present, are retained from the last successful check.';
     } else if (state.stale || !state.broker_connected) {
       title = snapshot ? 'Paper evidence is stale' : 'Waiting for the first paper check'; signal = 'bad';
       detail = 'A fresh successful broker response is required before the account can be marked connected.';

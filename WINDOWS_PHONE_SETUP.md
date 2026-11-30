@@ -23,7 +23,7 @@ Keep this service private: use **Serve**, not the public-sharing **Funnel** comm
 
 Download this small package:
 
-https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v2.zip
+https://gabriel-praxis.github.io/praxis-market-lab/Praxis_Paper_Dashboard_Windows_v3.zip
 
 In File Explorer, use **Extract All**. Open the extracted folder containing
 `paper_dashboard.py`, `alpaca_paper_check.py`, the HTML/CSS/JavaScript files and
@@ -142,6 +142,27 @@ tailscale serve --https=443 off
 That disables the port's configuration. If you later share other apps on
 that same port, review `tailscale serve status` before disabling it.
 
+## Diagnose a failed paper check (v3)
+
+A running dashboard does not prove that Alpaca authenticated the requests.
+The original monitor replaced every failure with one generic message. The v3
+monitor displays a safe fixed error category. Its one-shot diagnostic also
+works alongside the v1/v2 probe without changing the running monitor:
+
+```powershell
+py -3 paper_diagnose.py
+```
+
+Enter both credentials into the hidden local prompts. The tool makes only the
+existing fixed GET requests. Its output distinguishes an HTTP rejection,
+network failure, inactive account, invalid response or malformed local input.
+It omits keys, raw exceptions, account identifiers and balances. Report the
+safe error code, HTTP status and failed resource; do not send credentials.
+An HTTP 401 identifies rejected authentication, not which credential is wrong.
+Verify a matching current pair from Paper Trading. Paper and live accounts
+have different credentials: https://docs.alpaca.markets/us/docs/authentication.
+The provider status page is https://status.alpaca.markets/.
+
 ## Link-opening correction in v2
 
 The original monitor rejected all requests labeled cross-site, including a
@@ -159,7 +180,7 @@ directly into Safari's address bar rather than opening it from another app.
 ## Checks and limits
 
 ```powershell
-py -3 -m unittest test_alpaca_paper_check test_paper_dashboard -v
+py -3 -m unittest test_alpaca_paper_check test_paper_dashboard test_paper_diagnose -v
 ```
 
 Software tests use mocks, a demo fixture and a loopback HTTP server. They do

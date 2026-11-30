@@ -13,6 +13,7 @@ import time
 import warnings
 
 from alpaca_paper_check import PaperClient, check
+from paper_diagnose import safe_diagnostic
 
 ROOT = Path(__file__).resolve().parent
 SAFE_ERROR = 'Paper check failed. Verify paper credentials, account status and network locally.'
@@ -34,7 +35,7 @@ class Monitor:
         self._thread = None
         self._state = dict(started_at=utc_now(), last_attempt_at=None,
                            last_success_at=None, snapshot=None, error=None,
-                           refresh_in_progress=False)
+                           refresh_in_progress=False, diagnostic=None)
         self._success_time = None
 
     def poll_once(self):
@@ -49,15 +50,17 @@ class Monitor:
                                 mode='DEMO fixture; no broker request made')
             else:
                 snapshot = check(self.client)
-        except Exception:
+        except Exception as error:
             # Never reflect API bodies, exceptions, keys or request headers into HTTP/logs.
             with self._lock:
-                self._state.update(error=SAFE_ERROR, refresh_in_progress=False)
+                diagnostic = safe_diagnostic(error)
+                self._state.update(error=diagnostic['message'], diagnostic=diagnostic,
+                                   refresh_in_progress=False)
             return False
         with self._lock:
             self._success_time = self._monotonic()
             self._state.update(last_success_at=utc_now(), snapshot=snapshot,
-                               error=None, refresh_in_progress=False)
+                               error=None, diagnostic=None, refresh_in_progress=False)
         return True
 
     def status(self):
