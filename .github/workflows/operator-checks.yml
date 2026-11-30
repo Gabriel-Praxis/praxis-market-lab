@@ -22,6 +22,6 @@ jobs:
         with:
           python-version: '3.14'
       - name: Paper adapter, phone boundary and recovery tests
-        run: python -m unittest test_operator test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -v
+        run: python -m unittest test_operator test_operator_hardening test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -v
       - name: Reproduce integration fixture without broker requests
         run: python run_operator_replay.py --out operator-ci-replay
