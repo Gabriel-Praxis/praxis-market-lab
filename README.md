@@ -11,7 +11,7 @@ and authenticated execution verification are still outstanding.
 
 ## Phone-controlled paper operator — November 30, 2026
 
-[Interactive preview](Operator_Preview.html), [build report](Operator_Build_Report.html),
+[Interactive preview](Operator_Preview_v2.html), [build report](Operator_Build_Report.html),
 [Windows setup](OPERATOR_SETUP.md) and [complete package](Praxis_Paper_Operator_Windows_v2.zip).
 The preview uses invented fixtures and cannot connect to an account. V2 adds
 expiring commands, pause precedence, order recovery during quote outages,

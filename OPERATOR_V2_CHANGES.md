@@ -17,6 +17,10 @@ the previously confirmed read-only monitor; v2 has not been installed there.
 | Daylight-saving changes | Reinterpreting an old UTC observation with today's offset could change its market date. | The market observation date is frozen when collected. Later clocks never reinterpret it. |
 | Learning audit | Final weights and rewards were stored without a separate before/after weight record. | Each daily label records the base/target dates and closes, protocol, and before/after bounded weight. No duplicate label update. |
 
+The public preview uses matched versioned HTML, script and stylesheet URLs.
+The Windows package is unchanged by this hosting fix. The preview remains a
+fixture with no broker requests.
+
 ## New diagnostics
 
 The private page separates account status from market-data status, lists the
