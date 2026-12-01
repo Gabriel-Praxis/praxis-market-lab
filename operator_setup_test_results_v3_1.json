@@ -1,0 +1,31 @@
+{
+  "release": "v3.1",
+  "generated_at": "2026-12-01T01:56:23.926209+00:00",
+  "platform": "Linux",
+  "python": "3.12.14",
+  "tests_run": 167,
+  "passed": 166,
+  "skipped": [
+    {
+      "test": "test_native_windows_dpapi_round_trip (test_windows_autostart.WindowsStartupTests.test_native_windows_dpapi_round_trip)",
+      "reason": "Real DPAPI round trip requires Windows"
+    }
+  ],
+  "failures": 0,
+  "errors": 0,
+  "modules": [
+    "test_operator_setup",
+    "test_operator",
+    "test_operator_hardening",
+    "test_trial_scorecard",
+    "test_news_research",
+    "test_execution_core",
+    "test_windows_autostart",
+    "test_paper_dashboard",
+    "test_paper_diagnose",
+    "test_alpaca_paper_check"
+  ],
+  "actual_broker_requests": 0,
+  "orders_submitted": 0,
+  "method": "Offline mocks and real loopback HTTP. Native DPAPI skipped explicitly on Linux."
+}

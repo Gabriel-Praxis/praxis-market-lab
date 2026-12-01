@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-01T01:56:24.002335+00:00",
+  "mode": "OFFLINE MOCK FIXTURE",
+  "actual_broker_requests": 0,
+  "fixture_posts": 1,
+  "stages": 6,
+  "passed": true,
+  "source_sha256": {
+    "execution_core.py": "6518687e768db451f8179e9b2a660c8f7b5b640aee8c8d865a95d02c2c5dedbe",
+    "operator_broker.py": "62ac2b7cb5b6803aea5f188565a0e72157f3331d388f4c39863b725eb881db53",
+    "operator_worker.py": "94ca0a3f20d6d7631be9c2099dc8dfb4c0931c539bdc5515989029dd8eb40da9",
+    "operator_server.py": "a8e934c8152f8e895c60bfa7d065bfc62432b55d1e27bae4a8244917688580a7",
+    "operator.js": "a6338ac8dfdd2452b5bae21748bd6b33798edd0ea1a7e0431b82a65d98cc78ac",
+    "operator.html": "99fe10e87a09bb72a525135bdc67d45d6eaa0b674452d2c94d3c7d63254a8083",
+    "operator.css": "0671622fb4197001d93a3110e83ec80338bbb0aa92528235eb4a4c6a9cbb5878",
+    "test_operator.py": "6f7f0e4ef38aa422ce9b616e88c7adc861e5119bb356e882d04a0763bfff4ac8",
+    "test_operator_hardening.py": "91933fb7dcc8d3e873228068e02a7e7272e75e8b037cee9c4cb712413aae30d8",
+    "run_operator_replay.py": "9d0b07240b73379d5757b85495d0920f26ea14ffbd209ef7356070e89c4fdf56",
+    "trial_scorecard.py": "300c54964bdc11b6946418779ec351f3843f97972e7049ffcdb3ecc72604fca0",
+    "research_news.py": "ac42585c7c9f80a06d0007c41a0232e6b8259bf1f627282c1f60d6bbe9c38803",
+    "PAPER_COMPARISON_PLAN_V1.json": "659ef81625ccd517d43698ed454a848fcdd8cddea260725c9d995958b0c400cf"
+  }
+}

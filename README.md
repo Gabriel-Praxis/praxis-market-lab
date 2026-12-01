@@ -9,6 +9,19 @@ live quotes, or run a continuing learning service. A separate Windows operator
 build provides a paper-only adapter and private phone controls; installation
 and authenticated execution verification are still outstanding.
 
+## V3.1 setup correction — November 30, 2026
+
+[Fix report](Operator_Setup_Fix_v3_1.html), [update instructions](OPERATOR_SETUP_FIX_V3_1.md),
+[corrected server module](operator_server_v3_1.py) and
+[complete Windows package](Praxis_Paper_Operator_Windows_v3_1.zip).
+V3 incorrectly required a valid live quote before saving authenticated paper
+credentials. The correction verifies account reads and local encryption first;
+the running worker still requires acceptable quotes/history before orders.
+Startup errors now expose fixed diagnostic codes without arbitrary exception
+text or secrets. Preserve all private journals/configuration during an update.
+The historical v3 evidence and ZIP remain unchanged. Local activation and
+broker execution remain separate from software checks.
+
 ## Phone-controlled paper operator — November 30, 2026
 
 [Interactive v3 preview](Operator_Preview_v3.html), [build report](Operator_Build_Report_v3.html),
@@ -37,8 +50,9 @@ Windows/Linux [CI jobs](https://github.com/Gabriel-Praxis/praxis-market-lab/acti
 passed on both systems: Windows passed all 159 checks, including native DPAPI;
 Linux passed 158 with one Windows-only skip. [Exact verification](OPERATOR_V3_VERIFICATION.md)
 links the run and first hosted public-news observation. Six integration replay stages and five research
-observation stages use fixtures, with zero actual broker requests. No new
-worker is installed on the user's PC; no order or profitable edge is established.
+observation stages use fixtures, with zero actual broker requests. No actual
+broker order or profitable edge is established. Successful local activation
+of the corrected worker still requires verification.
 Boot recovery remains unverified. Earlier [v2 changes](OPERATOR_V2_CHANGES.md)
 and [v2 report](Operator_Build_Report_v2.html) remain archived.
 

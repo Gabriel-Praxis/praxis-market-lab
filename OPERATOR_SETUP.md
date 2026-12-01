@@ -1,7 +1,7 @@
 # Praxis paper operator — Windows and phone
 
-This is a separate build from the connected read-only monitor. It is not
-installed on your computer yet. The public preview is a fixture, not your
+This is a separate build from the connected read-only monitor. Installation
+and a successful running connection must be verified separately. The public preview is a fixture, not your
 account. The existing monitor and Tailscale connection are left in place.
 
 ## What you can use from your phone
@@ -14,7 +14,7 @@ You cannot remotely power on a shut-down PC through this dashboard.
 
 ## 1. Install as your normal Windows user
 
-Download [Praxis_Paper_Operator_Windows_v3.zip](Praxis_Paper_Operator_Windows_v3.zip)
+Download [Praxis_Paper_Operator_Windows_v3_1.zip](Praxis_Paper_Operator_Windows_v3_1.zip)
 and extract the complete folder. Use your normal account, not a different
 administrator account. Keep the previous monitor folder intact as a rollback.
 The package uses only Python's standard library; do not install Python packages.
@@ -22,7 +22,7 @@ The package uses only Python's standard library; do not install Python packages.
 Open PowerShell **in the extracted `Praxis_Paper_Operator` folder**. First run:
 
 ```powershell
-py -3 -m unittest test_operator test_operator_hardening test_trial_scorecard test_news_research test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
+py -3 -m unittest test_operator_setup test_operator test_operator_hardening test_trial_scorecard test_news_research test_execution_core test_windows_autostart test_paper_dashboard test_paper_diagnose test_alpaca_paper_check -q
 ```
 
 Then prepare the local protected configuration:
@@ -34,10 +34,12 @@ py -3 .\operator_server.py --configure
 Enter the **paper** API key and secret into the hidden prompts. Nothing appears
 while typing or pasting. Never send them here. For the Tailscale hostname,
 copy only your computer's `.ts.net` hostname from your existing private URL,
-without `https://`, a slash, or a port. This checks paper reads and IEX quotes,
+without `https://`, a slash, or a port. This checks paper account reads,
 protects credentials and a new control token with Windows current-user DPAPI,
 then prepares a boot-task XML. It does not register a task or enable orders.
-Full history access still has to pass the running worker's checks.
+IEX quotes and completed history must separately pass the running worker's
+checks before orders. A bad quote no longer blocks saving the protected setup.
+Read [the v3.1 fix](OPERATOR_SETUP_FIX_V3_1.md) if upgrading an existing folder.
 
 Encrypted configuration, SQLite journals and research state stay inside
 `operator_private` in this folder. Keep that directory private. API keys are
@@ -176,7 +178,7 @@ available, before-login startup remains blocked.
 | `HTTP_403` | Check the provider's account/data permissions. Never switch silently to another feed. |
 | `HTTP_429` | Leave orders paused and wait for provider limits to clear. |
 | Clock-skew or offset error | Correct Windows time/timezone; the worker requires a valid broker clock. |
-| Missing completed sessions / IEX quote error | Stay in shadow mode. Resolve the data gap or entitlement; do not invent missing bars. |
+| Missing completed sessions / IEX quote error | The page may open while market data remains unavailable. Stay in shadow mode. Resolve the data gap or entitlement; do not invent missing bars. |
 | Worker stopped / no fresh status | Check the local process, task result, network and port conflict. |
 | Unknown submission | Check the paper broker dashboard and reconcile by client ID. Do not retry an order or erase its journal. Contact the provider if acceptance cannot be resolved. |
 | Fractional residue / evidence review latch | Keep disarmed; inspect actual fills and positions at the paper broker. This whole-share build cannot automatically flatten a fractional remainder. |

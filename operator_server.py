@@ -5,6 +5,7 @@
 to start sending orders. Phone arming expires after eight hours or any restart.
 """
 import argparse
+import errno
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -21,7 +22,7 @@ from execution_core import CoreError, canonical
 from operator_broker import AdapterError, PaperBroker, PAPER
 from operator_worker import Controls, Worker, safe_error
 from paper_dashboard import hidden_credentials
-from windows_autostart import current_sid, dpapi, task_xml, NS
+from windows_autostart import SetupError, current_sid, dpapi, task_xml, NS
 from research_news import NewsCollector
 
 ROOT = Path(__file__).resolve().parent
@@ -41,10 +42,13 @@ def hostname(value):
 
 def protect_config(root, key, secret, tailscale_host):
     # Normal-user setup must run in the same account as the future boot task.
+    tailscale_host = hostname(tailscale_host)
     broker = PaperBroker(key, secret)
-    broker.snapshot()
+    # Credentials may be prepared while quotes are unavailable or unsuitable.
+    # The running worker independently requires valid quotes before any order.
+    broker.account_snapshot()
     value = dict(version=1, endpoint=PAPER, key=key, secret=secret,
-                 control_token=secrets.token_urlsafe(32), tailscale_host=hostname(tailscale_host),
+                 control_token=secrets.token_urlsafe(32), tailscale_host=tailscale_host,
                  sid=current_sid())
     encrypted = dpapi(canonical(value).encode())
     root = Path(root)
@@ -62,6 +66,34 @@ def protect_config(root, key, secret, tailscale_host):
     if load_config(root)['control_token'] != value['control_token']:
         raise CoreError('LOCAL_ENCRYPTION_CHECK_FAILED')
     return value
+
+
+def startup_error(error):
+    """Fixed error categories only; never echo arbitrary exceptions or API bodies."""
+    code = safe_error(error)
+    if code != 'CHECK_FAILED_REDACTED':
+        return code
+    if isinstance(error, CoreError) and str(error) in {
+        'CONFIGURE_FROM_A_FOLDER_INSIDE_YOUR_OWN_WINDOWS_PROFILE',
+        'INVALID_TAILSCALE_HOSTNAME', 'LOCAL_ENCRYPTION_CHECK_FAILED',
+        'LOCAL_CONFIGURATION_UNAVAILABLE_USE_ORIGINAL_WINDOWS_USER',
+        'INVALID_CONTROL_TOKEN', 'INVALID_PAPER_CREDENTIALS'}:
+        return str(error)
+    if isinstance(error, SetupError):
+        return {
+            'Windows credential protection failed; use the same Windows user and computer.': 'WINDOWS_CREDENTIAL_PROTECTION_FAILED',
+            'Unable to identify the current Windows user.': 'WINDOWS_USER_CHECK_FAILED',
+            'Credential protection requires Windows.': 'WINDOWS_REQUIRED',
+        }.get(str(error), 'WINDOWS_SETUP_ERROR_REDACTED')
+    if isinstance(error, OSError) and (error.errno == errno.EADDRINUSE or getattr(error, 'winerror', None) == 10048):
+        return 'PORT_8765_ALREADY_IN_USE'
+    if isinstance(error, FileNotFoundError):
+        return 'LOCAL_FILE_NOT_FOUND'
+    if isinstance(error, PermissionError):
+        return 'LOCAL_FILE_ACCESS_REFUSED'
+    if isinstance(error, KeyboardInterrupt):
+        return 'STOPPED_BY_USER'
+    return 'CHECK_FAILED_REDACTED'
 
 
 def load_config(root):
@@ -241,7 +273,8 @@ def main(argv=None):
             host = input('Private Tailscale hostname (blank = local only): ')
             value = protect_config(args.private_dir, key, secret, host)
             path = prepare_boot(args.private_dir, value['sid'])
-            print('Paper reads and local encryption passed. No task was registered or orders enabled.')
+            print('Paper account reads and local encryption passed. No task was registered or orders enabled.')
+            print('IEX quotes and history are checked by the running worker; valid data is still required for orders.')
             print('Parent/administrator can import this task under YOUR Windows account: ' + str(path))
             return 0
         config = load_config(args.private_dir)
@@ -279,8 +312,8 @@ def main(argv=None):
             if news:news.stop()
             server.server_close()
         return 0
-    except (Exception, KeyboardInterrupt):
-        print('Setup/start failed. Check the original Windows account, encrypted configuration, '
+    except (Exception, KeyboardInterrupt) as error:
+        print('Setup/start failed. Code: ' + startup_error(error) + '. Check the original Windows account, encrypted configuration, '
               'paper/data access and port 8765. Details and secrets are suppressed.', file=sys.stderr)
         return 1
 

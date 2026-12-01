@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-01T01:56:24.087751+00:00",
+  "mode": "OFFLINE_FIXTURE",
+  "passed": true,
+  "books": 216,
+  "cost_cases": [
+    5,
+    10,
+    25
+  ],
+  "observation_stages": 5,
+  "actual_broker_requests": 0,
+  "orders_submitted": 0,
+  "source_sha256": {
+    "trial_scorecard.py": "300c54964bdc11b6946418779ec351f3843f97972e7049ffcdb3ecc72604fca0",
+    "research_news.py": "ac42585c7c9f80a06d0007c41a0232e6b8259bf1f627282c1f60d6bbe9c38803",
+    "PAPER_COMPARISON_PLAN_V1.json": "659ef81625ccd517d43698ed454a848fcdd8cddea260725c9d995958b0c400cf",
+    "run_research_replay.py": "2407ac41673e41d9eb06c509e851c1a75d1ef8d0cedae2fcef98744c1fc1a915"
+  }
+}
